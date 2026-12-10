@@ -1,0 +1,235 @@
+/* Shared tokens. One definition for the page and the editor. */
+
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+
+:root {
+  color-scheme: light;
+
+  /* colour */
+  --paper: #FBFBFA;
+  --surface-0: #FFFFFF;
+  --surface-1: #F3F3F1;
+  --surface-2: #EAEAE7;
+  --hairline: #DEDEDA;
+  --hairline-strong: #C4C4BF;
+  --ink-1: #16181B;
+  --ink-2: #3C4046;
+  --ink-3: #5E636A;
+  --ink-4: #8C9097;
+  --ours: #C4401A;
+  --ours-ink: #9E3010;
+  --ours-tint: #FBEBE4;
+  --base: #8C9097;
+  --base-ink: #5E636A;
+  --ok: #1D7745;
+  --err: #B3261E;
+  --focus: #16181B;
+  --selection: rgba(196, 64, 26, .18);
+  --scrim: rgba(251, 251, 250, .85);
+
+  /* theme helpers: rgb triplets so translucent surfaces and shadows can follow the theme */
+  --glass-rgb: 255 255 255;     /* translucent chips and the nav bar over images / content */
+  --shadow-rgb: 22 24 27;       /* soft shadows */
+  --shadow0-rgb: 0 0 0;
+  --ink-rgb: 22 24 27;          /* faint ink washes */
+  --dim-rgb: 22 24 27;          /* tutorial spotlight dim */
+  --handle: var(--surface-0);   /* compare handles over images */
+  --track-mid: #E9E9E6;         /* neutral midpoint of the temperature and tint tracks */
+  --warn-c: #8A6200;
+  --data-neg-c: #2F6FBA;
+  --data-pos-c: #B86A14;
+  --lib-run-c: #2C7A52;
+  --lib-run-tint-c: rgba(44, 122, 82, .10);
+  /* library edit marks (Modify, Custom): a removed stage and an inserted user stage. Not vermilion (that is MOD-ISP):
+     remove is crimson, insert is teal so it differs from the green run rail. */
+  --lib-rem-c: #A3283B;
+  --lib-rem-tint-c: #FBEDEF;
+  --lib-ins-c: #17707A;
+  --lib-ins-tint-c: #E6F2F3;
+  /* library figures: the paper's figure look. MOD-ISP is always #A7C4FF with navy ink, in both themes (a pastel that carries
+     dark ink on the dark ground too). Arrows and labels are black in light and near-white in dark. Remove/insert follow
+     the paper's figure (c): red dashed remove, green insert. */
+  --fig-ink: #111317;
+  --fig-muted: #5A6275;
+  --fig-modisp-fill: #A7C4FF;
+  --fig-modisp-stroke: #1D3A8A;
+  --fig-modisp-ink: #1D3A8A;
+  --fig-container-fill: #A7C4FF;
+  --fig-stage-fill: #EAF1FF;
+  --fig-badge: #1D3A8A;
+  --fig-block-fill: #FFFFFF;
+  --fig-frame: #1B2238;
+  --fig-rem: #D9342B;
+  --fig-rem-tint: #FDECEA;
+  --fig-ins: #1E8A4C;
+  --fig-ins-tint: #E6F4EA;
+  --fig-loss: #C2335C;
+  --fig-loss-tint: #FBE4EC;
+  --fig-band: rgba(0, 0, 0, .45);
+
+  /* type */
+  --font-text: "IBM Plex Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --t-title: clamp(2rem, 1.35rem + 2.6vw, 3rem);
+  --lh-title: 1.1;
+  --t-h2: 1.75rem;
+  --lh-h2: 1.2;
+  --t-h3: 1.125rem;
+  --lh-h3: 1.35;
+  --t-lead: 1.25rem;
+  --lh-lead: 1.5;
+  --t-body: 1.0625rem;
+  --lh-body: 1.6;
+  --t-caption: 0.9375rem;
+  --lh-caption: 1.5;
+  --t-ui: 0.875rem;
+  --lh-ui: 1.25;
+  --t-small: 0.8125rem;
+  --lh-small: 1.4;
+  --t-mono: 0.875rem;
+  --lh-mono: 1.55;
+  --t-mono-sm: 0.8125rem;
+  --lh-mono-sm: 1.4;
+  --tr-title: -0.022em;
+  --tr-h2: -0.012em;
+  --tr-ui: 0.005em;
+
+  /* space (4px base) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 72px;
+  --s-9: 112px;
+  --section-gap: var(--s-8);
+  --gutter: 24px;
+
+  /* shape */
+  --r-1: 4px;
+  --r-2: 8px;
+  --r-3: 12px;
+  --r-pill: 999px;
+  --bw: 1px;
+  --bw-sel: 2px;
+  --shadow-float: 0 6px 20px rgba(22, 24, 27, .10), 0 1px 2px rgba(22, 24, 27, .12);
+
+  /* controls */
+  --target: 44px;
+  --ctl-h: 40px;
+  --grip: 44px;
+  --thumb: 20px;
+
+  /* layout */
+  --w-read: 960px;
+  --w-text: 66ch;
+  --w-media: 1160px;
+  --w-nav: 640px;
+  --nav-h: 52px;
+  --nav-inset: 12px;
+
+  /* motion */
+  --dur-instant: 90ms;
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-slow: 420ms;
+  --dur-scene: 700ms;
+  --dur-beat: 1100ms;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-std: cubic-bezier(.2, .7, .2, 1);
+  --ease-inout: cubic-bezier(.65, 0, .35, 1);
+  --ease-linear: linear;
+}
+
+/* dark theme: same relationships as the light one (raised surfaces lift, wells sink), warm-neutral greys with near-zero chroma.
+   Vermilion stays reserved for MOD-ISP; --ours is lightened for contrast on the dark ground. Applied before first paint by the
+   inline script in <head>. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #121315;
+  --surface-0: #1A1B1E;
+  --surface-1: #202124;
+  --surface-2: #2B2C30;
+  --hairline: #303135;
+  --hairline-strong: #484A50;
+  --ink-1: #ECECEA;
+  --ink-2: #C6C8CC;
+  --ink-3: #9FA3AA;
+  --ink-4: #757981;
+  --ours: #E8603A;
+  --ours-ink: #F58F72;
+  --ours-tint: #2E1B15;
+  --base: #757981;
+  --base-ink: #9FA3AA;
+  --ok: #5CBF8A;
+  --err: #F0766F;
+  --focus: #ECECEA;
+  --selection: rgba(232, 96, 58, .32);
+  --scrim: rgba(18, 19, 21, .85);
+
+  --glass-rgb: 26 27 30;
+  --shadow-rgb: 0 0 0;
+  --ink-rgb: 236 236 234;
+  --dim-rgb: 0 0 0; --dim-a: .5;
+  --handle: #E4E4E1;
+  --track-mid: #5A5C61;
+  --warn-c: #E0B04A;
+  --data-neg-c: #6FA3E6;
+  --data-pos-c: #E0954A;
+  --lib-run-c: #4FB886;
+  --lib-run-tint-c: rgba(79, 184, 134, .12);
+  --lib-rem-c: #F07A8A;
+  --lib-rem-tint-c: #2E1A1E;
+  --lib-ins-c: #5CC0C9;
+  --lib-ins-tint-c: #15282B;
+  --fig-ink: #ECECEE;
+  --fig-muted: #A3A9B8;
+  --fig-modisp-fill: #A7C4FF;
+  --fig-modisp-stroke: #1D3A8A;
+  --fig-modisp-ink: #1D3A8A;
+  --fig-container-fill: #34456F;
+  --fig-stage-fill: #232B40;
+  --fig-badge: #4A6FD0;
+  --fig-block-fill: #26282D;
+  --fig-frame: #B8BED0;
+  --fig-rem: #FF7B72;
+  --fig-rem-tint: #3A1F20;
+  --fig-ins: #4CC38A;
+  --fig-ins-tint: #16301F;
+  --fig-loss: #F0809F;
+  --fig-loss-tint: #3A1F2A;
+  --fig-band: rgba(0, 0, 0, .55);
+  --shadow-float: 0 6px 20px rgba(0, 0, 0, .45), 0 1px 2px rgba(0, 0, 0, .5);
+}
+
+@media (max-width: 639px) {
+  :root {
+    --gutter: 16px;
+    --section-gap: var(--s-7);
+    --t-h2: 1.5rem;
+    --lh-h2: 1.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-instant: 0ms;
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+    --dur-scene: 0ms;
+    --dur-beat: 0ms;
+  }
+}

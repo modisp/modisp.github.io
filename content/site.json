@@ -1,0 +1,48 @@
+{
+  "title": "MOD-ISP",
+  "subtitle": "A Modular, Open, and Differentiable Image Signal Processor",
+  "badge": "arXiv 2026",
+  "authors": [
+    {
+      "name": "Karanpreet Raja",
+      "aff": [
+        1
+      ],
+      "equal": true,
+      "url": ""
+    },
+    {
+      "name": "SaiKiran Tedla",
+      "aff": [
+        2
+      ],
+      "equal": true,
+      "url": ""
+    },
+    {
+      "name": "Michael S. Brown",
+      "aff": [
+        1
+      ],
+      "equal": false,
+      "url": ""
+    }
+  ],
+  "affiliations": [
+    "York University",
+    "University of Toronto"
+  ],
+  "equalContributionNote": "* Equal contribution",
+  "advancedDemo": {
+    "_note": "Feature flag. false hides everything that points to the advanced demo (header badge, the Open advanced demo button under the demo, its tutorial step); true shows it all. editorUrl is where it opens.",
+    "enabled": false
+  },
+  "editorUrl": "editor/index.html",
+  "paperUrl": "https://google.com",
+  "codeUrl": "https://github.com/KaranpreetRaja/modisp",
+  "bibtex": "",
+  "viewerBase": "viewer/",
+  "_viewerBase_note": "Folder the demo loads the viewer scripts from. The public site uses \"viewer/\"; local development points at the editor project.",
+  "_links_note": "Code and Paper are placeholders. Replace codeUrl and paperUrl when the real links exist, then run tools/build_manifests.",
+  "_authors_note": "Author url is a placeholder. Leave empty to render href=\"#\" (data-placeholder); set a real URL to open it in a new tab."
+}

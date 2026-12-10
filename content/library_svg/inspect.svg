@@ -1,0 +1,113 @@
+<svg class="f-fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="t-title t-desc">
+<title id="t-title">Inspecting MOD-ISP's stage outputs</title>
+<desc id="t-desc">A DNG goes through MOD-ISP and returns an sRGB image. An arrow from MOD-ISP leads to a strip of 17 numbered stage outputs. Stage 4, the demosaiced image, and stage 13, the tone-mapped image, are pulled out and enlarged.</desc>
+<defs>
+<marker id="f-ah" markerUnits="userSpaceOnUse" viewBox="0 0 10 9" refX="1" refY="4.5" markerWidth="10" markerHeight="9" orient="auto"><path class="f-head" d="M0 0L10 4.5L0 9L1.5 4.5z"/></marker>
+<marker id="f-ah-rem" markerUnits="userSpaceOnUse" viewBox="0 0 10 9" refX="1" refY="4.5" markerWidth="10" markerHeight="9" orient="auto"><path class="f-head-rem" d="M0 0L10 4.5L0 9L1.5 4.5z"/></marker>
+<marker id="f-ah-ins" markerUnits="userSpaceOnUse" viewBox="0 0 10 9" refX="1" refY="4.5" markerWidth="10" markerHeight="9" orient="auto"><path class="f-head-ins" d="M0 0L10 4.5L0 9L1.5 4.5z"/></marker>
+<clipPath id="c-out"><rect x="480" y="26" width="108" height="72" rx="4"/></clipPath>
+<clipPath id="c-raw"><rect x="48" y="26" width="108" height="72" rx="4"/></clipPath>
+<clipPath id="c-im2"><rect x="24" y="250" width="279" height="186" rx="4"/></clipPath>
+<clipPath id="c-im4"><rect x="337" y="250" width="279" height="186" rx="4"/></clipPath>
+<clipPath id="c-s1"><rect x="24" y="176" width="32" height="21.3" rx="2"/></clipPath>
+<clipPath id="c-s2"><rect x="59" y="176" width="32" height="21.3" rx="2"/></clipPath>
+<clipPath id="c-s3"><rect x="94" y="176" width="32" height="21.3" rx="2"/></clipPath>
+<clipPath id="c-s4"><rect x="129" y="176" width="32" height="21.3" rx="2"/></clipPath>
+<clipPath id="c-s5"><rect x="164" y="176" width="32" height="21.3" rx="2"/></clipPath>
+<clipPath id="c-s6"><rect x="199" y="176" width="32" height="21.3" rx="2"/></clipPath>
+<clipPath id="c-s7"><rect x="234" y="176" width="32" height="21.3" rx="2"/></clipPath>
+<clipPath id="c-s8"><rect x="269" y="176" width="32" height="21.3" rx="2"/></clipPath>
+<clipPath id="c-s9"><rect x="304" y="176" width="32" height="21.3" rx="2"/></clipPath>
+<clipPath id="c-s10"><rect x="339" y="176" width="32" height="21.3" rx="2"/></clipPath>
+<clipPath id="c-s11"><rect x="374" y="176" width="32" height="21.3" rx="2"/></clipPath>
+<clipPath id="c-s12"><rect x="409" y="176" width="32" height="21.3" rx="2"/></clipPath>
+<clipPath id="c-s13"><rect x="444" y="176" width="32" height="21.3" rx="2"/></clipPath>
+<clipPath id="c-s14"><rect x="479" y="176" width="32" height="21.3" rx="2"/></clipPath>
+<clipPath id="c-s15"><rect x="514" y="176" width="32" height="21.3" rx="2"/></clipPath>
+<clipPath id="c-s16"><rect x="549" y="176" width="32" height="21.3" rx="2"/></clipPath>
+<clipPath id="c-s17"><rect x="584" y="176" width="32" height="21.3" rx="2"/></clipPath>
+</defs>
+
+<g id="dng"><image style="image-rendering:auto" href="assets/library/r18_inspect_raw.png" x="48" y="26" width="108" height="72" preserveAspectRatio="none" clip-path="url(#c-raw)" class="f-pix"/>
+<rect class="f-frame" x="48" y="26" width="108" height="72" rx="5"/>
+<g class="f-dng" transform="translate(36 12) scale(0.85)"><g transform="translate(-1.47 -1.68) scale(0.105)"><defs>
+    <linearGradient id="dng_ring_inspect1" x1="0%" y1="20%" x2="100%" y2="80%">
+      <stop offset="0%" stop-color="#8ab0ff" />
+      <stop offset="50%" stop-color="#6c92e6" />
+      <stop offset="100%" stop-color="#48b8c7" />
+    </linearGradient>
+    <linearGradient id="dng_core_inspect1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#1e4e5f" />
+    </linearGradient>
+    <clipPath id="dng_ap_clip_inspect1">
+      <circle cx="305" cy="316" r="126" />
+    </clipPath>
+  </defs>
+    
+    <path d="M118,16 L372,16 L482,126 L482,476 Q482,488 470,488 L130,488 Q118,488 118,476 L118,16 Z" style="fill:#f8fafc;stroke:#1e293b;stroke-width:12px;stroke-linejoin:round;" />
+    <path d="M372,16 L372,114 Q372,126 384,126 L482,126 Z" style="fill:#dbeafe;stroke:#1e293b;stroke-width:12px;stroke-linejoin:round;" />
+
+    
+    <circle cx="305" cy="316" r="126" style="fill:url(#dng_ring_inspect1);stroke:#1e293b;stroke-width:10px;" />
+    <circle cx="305" cy="316" r="104" style="fill:url(#dng_core_inspect1);" />
+    <g clip-path="url(#dng_ap_clip_inspect1)">
+      <path d="M328,281 A128,128 0 0,0 218,216" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M328,281 A128,128 0 0,0 218,216" transform="rotate(72, 305, 316)" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M328,281 A128,128 0 0,0 218,216" transform="rotate(144, 305, 316)" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M328,281 A128,128 0 0,0 218,216" transform="rotate(216, 305, 316)" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M328,281 A128,128 0 0,0 218,216" transform="rotate(288, 305, 316)" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M277.5,284.5 A128,128 0 0,1 328.0,281.0 A128,128 0 0,1 346.8,327.8 A128,128 0 0,1 307.5,359.5 A128,128 0 0,1 264.5,332.2 A128,128 0 0,1 277.5,284.5 Z" style="fill:#ffffff;" />
+    </g>
+
+    
+    <path d="M28,42 L336,42 Q350,42 350,56 L350,158 Q350,172 336,172 L28,172 Q14,172 14,158 L14,56 Q14,42 28,42 Z" style="fill:#0f172a;stroke:#a7c4ff;stroke-width:8px;" />
+    <g style="fill:#38bdf8;fill-rule:nonzero;" transform="translate(-8, 4)">
+      <path d="M86,60.5 L110.5,60.5 C135.5,60.5 148.5,75.5 148.5,102.5 C148.5,130.5 135.0,145.5 109.5,145.5 L86,145.5 L86,60.5 Z M103.5,131.2 L109.2,131.2 C122.8,131.2 130.2,121.0 130.2,102.5 C130.2,85.0 123.0,74.8 109.5,74.8 L103.5,74.8 L103.5,131.2 Z" />
+      <path d="M161.5,145.5 L161.5,60.5 L180.5,60.5 L197.2,98.5 C201.5,108.2 205.5,118.5 208.2,126.8 L208.8,126.8 C207.8,116.2 207.2,104.0 207.2,91.0 L207.2,60.5 L223.8,60.5 L223.8,145.5 L205.8,145.5 L188.5,106.2 C184.2,96.5 179.8,86.0 177.0,77.2 L176.4,77.2 C177.2,87.8 177.8,100.5 177.8,114.5 L177.8,145.5 L161.5,145.5 Z" />
+      <path d="M298.5,141.8 C293.0,144.2 283.2,146.5 273.5,146.5 C258.5,146.5 247.5,142.0 240.0,134.2 C232.8,126.8 229.2,115.5 229.2,103.2 C229.2,74.8 247.8,59.5 275.2,59.5 C284.8,59.5 292.8,61.5 296.8,63.5 L293.0,78.0 C289.0,76.0 283.2,74.2 275.5,74.2 C259.2,74.2 248.2,84.2 248.2,102.8 C248.2,121.5 258.8,131.8 274.2,131.8 C278.5,131.8 281.8,131.2 283.2,130.5 L283.2,111.0 L271.5,111.0 L271.5,97.0 L298.5,97.0 L298.5,141.8 Z" />
+    </g>
+  </g></g>
+<text id="dngcap" class="f-t" x="102" y="120" text-anchor="middle">raw.dng</text></g>
+<path id="a1" class="f-arrow" marker-end="url(#f-ah)" d="M159 62H244"/>
+<g id="mod"><rect class="f-modisp" x="256" y="34" width="128" height="56" rx="10"/><text class="f-modisp-t" x="320" y="70" text-anchor="middle">MOD-ISP</text></g>
+<rect id="fl" class="f-modisp-flash" x="256" y="34" width="128" height="56" rx="10"/>
+<path id="a2" class="f-arrow" marker-end="url(#f-ah)" d="M387 62H468"/>
+<g id="out" data-enter="grow"><image href="assets/library/r18_inspect_srgb.jpg" x="480" y="26" width="108" height="72" preserveAspectRatio="xMidYMid slice" clip-path="url(#c-out)"/>
+<rect class="f-frame" x="480" y="26" width="108" height="72" rx="5"/><text class="f-t" x="534" y="120" text-anchor="middle">sRGB image</text></g>
+<path id="a3" class="f-arrow" marker-end="url(#f-ah)" d="M320 93V118"/>
+<g id="brk"><path class="f-arrow" d="M226 137H24V147"/><path class="f-arrow" d="M414 137H616V147"/></g>
+<g id="lbl"><text class="f-t" x="320" y="143" text-anchor="middle">intermediate outputs</text></g>
+<g id="s1"><svg x="24" y="176" width="32" height="21.3" viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice"><image href="assets/library/r18_inspect_strip.jpg" width="1020" height="40" preserveAspectRatio="xMidYMid slice"/></svg><rect class="f-frame" x="24" y="176" width="32" height="21.3" rx="3"/><text class="f-muted" x="40" y="170" text-anchor="middle">1</text></g>
+<g id="s2"><svg x="59" y="176" width="32" height="21.3" viewBox="60 0 60 40" preserveAspectRatio="xMidYMid slice"><image href="assets/library/r18_inspect_strip.jpg" width="1020" height="40" preserveAspectRatio="xMidYMid slice"/></svg><rect class="f-frame" x="59" y="176" width="32" height="21.3" rx="3"/></g>
+<text id="n2" class="f-muted" x="75" y="170" text-anchor="middle">2</text>
+<g id="s3"><svg x="94" y="176" width="32" height="21.3" viewBox="120 0 60 40" preserveAspectRatio="xMidYMid slice"><image href="assets/library/r18_inspect_strip.jpg" width="1020" height="40" preserveAspectRatio="xMidYMid slice"/></svg><rect class="f-frame" x="94" y="176" width="32" height="21.3" rx="3"/><text class="f-muted" x="110" y="170" text-anchor="middle">3</text></g>
+<g id="s4"><svg x="129" y="176" width="32" height="21.3" viewBox="180 0 60 40" preserveAspectRatio="xMidYMid slice"><image href="assets/library/r18_inspect_strip.jpg" width="1020" height="40" preserveAspectRatio="xMidYMid slice"/></svg><rect class="f-frame" x="129" y="176" width="32" height="21.3" rx="3"/></g>
+<text id="n4" class="f-muted" x="145" y="170" text-anchor="middle">4</text>
+<g id="s5"><svg x="164" y="176" width="32" height="21.3" viewBox="240 0 60 40" preserveAspectRatio="xMidYMid slice"><image href="assets/library/r18_inspect_strip.jpg" width="1020" height="40" preserveAspectRatio="xMidYMid slice"/></svg><rect class="f-frame" x="164" y="176" width="32" height="21.3" rx="3"/><text class="f-muted" x="180" y="170" text-anchor="middle">5</text></g>
+<g id="s6"><svg x="199" y="176" width="32" height="21.3" viewBox="300 0 60 40" preserveAspectRatio="xMidYMid slice"><image href="assets/library/r18_inspect_strip.jpg" width="1020" height="40" preserveAspectRatio="xMidYMid slice"/></svg><rect class="f-frame" x="199" y="176" width="32" height="21.3" rx="3"/><text class="f-muted" x="215" y="170" text-anchor="middle">6</text></g>
+<g id="s7"><svg x="234" y="176" width="32" height="21.3" viewBox="360 0 60 40" preserveAspectRatio="xMidYMid slice"><image href="assets/library/r18_inspect_strip.jpg" width="1020" height="40" preserveAspectRatio="xMidYMid slice"/></svg><rect class="f-frame" x="234" y="176" width="32" height="21.3" rx="3"/><text class="f-muted" x="250" y="170" text-anchor="middle">7</text></g>
+<g id="s8"><svg x="269" y="176" width="32" height="21.3" viewBox="420 0 60 40" preserveAspectRatio="xMidYMid slice"><image href="assets/library/r18_inspect_strip.jpg" width="1020" height="40" preserveAspectRatio="xMidYMid slice"/></svg><rect class="f-frame" x="269" y="176" width="32" height="21.3" rx="3"/><text class="f-muted" x="285" y="170" text-anchor="middle">8</text></g>
+<g id="s9"><svg x="304" y="176" width="32" height="21.3" viewBox="480 0 60 40" preserveAspectRatio="xMidYMid slice"><image href="assets/library/r18_inspect_strip.jpg" width="1020" height="40" preserveAspectRatio="xMidYMid slice"/></svg><rect class="f-frame" x="304" y="176" width="32" height="21.3" rx="3"/><text class="f-muted" x="320" y="170" text-anchor="middle">9</text></g>
+<g id="s10"><svg x="339" y="176" width="32" height="21.3" viewBox="540 0 60 40" preserveAspectRatio="xMidYMid slice"><image href="assets/library/r18_inspect_strip.jpg" width="1020" height="40" preserveAspectRatio="xMidYMid slice"/></svg><rect class="f-frame" x="339" y="176" width="32" height="21.3" rx="3"/><text class="f-muted" x="355" y="170" text-anchor="middle">10</text></g>
+<g id="s11"><svg x="374" y="176" width="32" height="21.3" viewBox="600 0 60 40" preserveAspectRatio="xMidYMid slice"><image href="assets/library/r18_inspect_strip.jpg" width="1020" height="40" preserveAspectRatio="xMidYMid slice"/></svg><rect class="f-frame" x="374" y="176" width="32" height="21.3" rx="3"/><text class="f-muted" x="390" y="170" text-anchor="middle">11</text></g>
+<g id="s12"><svg x="409" y="176" width="32" height="21.3" viewBox="660 0 60 40" preserveAspectRatio="xMidYMid slice"><image href="assets/library/r18_inspect_strip.jpg" width="1020" height="40" preserveAspectRatio="xMidYMid slice"/></svg><rect class="f-frame" x="409" y="176" width="32" height="21.3" rx="3"/><text class="f-muted" x="425" y="170" text-anchor="middle">12</text></g>
+<g id="s13"><svg x="444" y="176" width="32" height="21.3" viewBox="720 0 60 40" preserveAspectRatio="xMidYMid slice"><image href="assets/library/r18_inspect_strip.jpg" width="1020" height="40" preserveAspectRatio="xMidYMid slice"/></svg><rect class="f-frame" x="444" y="176" width="32" height="21.3" rx="3"/></g>
+<text id="n13" class="f-muted" x="460" y="170" text-anchor="middle">13</text>
+<g id="s14"><svg x="479" y="176" width="32" height="21.3" viewBox="780 0 60 40" preserveAspectRatio="xMidYMid slice"><image href="assets/library/r18_inspect_strip.jpg" width="1020" height="40" preserveAspectRatio="xMidYMid slice"/></svg><rect class="f-frame" x="479" y="176" width="32" height="21.3" rx="3"/><text class="f-muted" x="495" y="170" text-anchor="middle">14</text></g>
+<g id="s15"><svg x="514" y="176" width="32" height="21.3" viewBox="840 0 60 40" preserveAspectRatio="xMidYMid slice"><image href="assets/library/r18_inspect_strip.jpg" width="1020" height="40" preserveAspectRatio="xMidYMid slice"/></svg><rect class="f-frame" x="514" y="176" width="32" height="21.3" rx="3"/><text class="f-muted" x="530" y="170" text-anchor="middle">15</text></g>
+<g id="s16"><svg x="549" y="176" width="32" height="21.3" viewBox="900 0 60 40" preserveAspectRatio="xMidYMid slice"><image href="assets/library/r18_inspect_strip.jpg" width="1020" height="40" preserveAspectRatio="xMidYMid slice"/></svg><rect class="f-frame" x="549" y="176" width="32" height="21.3" rx="3"/><text class="f-muted" x="565" y="170" text-anchor="middle">16</text></g>
+<g id="s17"><svg x="584" y="176" width="32" height="21.3" viewBox="960 0 60 40" preserveAspectRatio="xMidYMid slice"><image href="assets/library/r18_inspect_strip.jpg" width="1020" height="40" preserveAspectRatio="xMidYMid slice"/></svg><rect class="f-frame" x="584" y="176" width="32" height="21.3" rx="3"/><text class="f-muted" x="600" y="170" text-anchor="middle">17</text></g>
+<rect id="sel4" fill="none" style="stroke:var(--fig-badge,#1D3A8A);stroke-width:3" x="129" y="176" width="32" height="21.3" rx="3"/>
+<text id="n4b" class="f-tb" style="fill:var(--fig-badge,#1D3A8A)" x="145" y="170" text-anchor="middle">4</text>
+<path id="z4" class="f-arrow" marker-end="url(#f-ah)" d="M145 201V226Q145 232 151 232H158Q164 232 164 236V238"/>
+<g id="im4" data-from-rect="129,176,32,30"><image href="assets/library/r18_inspect_demosaic.jpg" x="24" y="250" width="279" height="186" preserveAspectRatio="none" clip-path="url(#c-im2)"/>
+<rect class="f-frame" style="stroke:var(--fig-badge,#1D3A8A);stroke-width:3" x="24" y="250" width="279" height="186" rx="5"/><text class="f-t" x="163.5" y="458" text-anchor="middle">demosaiced</text></g>
+<g id="b4"><path style="fill:var(--fig-badge,#1D3A8A)" d="M24 250H52V274H28Q24 274 24 270Z"/><text class="f-tb" style="fill:#fff" x="38" y="268" text-anchor="middle">4</text></g>
+<rect id="sel13" fill="none" style="stroke:var(--fig-badge,#1D3A8A);stroke-width:3" x="444" y="176" width="32" height="21.3" rx="3"/>
+<text id="n13b" class="f-tb" style="fill:var(--fig-badge,#1D3A8A)" x="460" y="170" text-anchor="middle">13</text>
+<path id="z13" class="f-arrow" marker-end="url(#f-ah)" d="M460 201V215Q460 221 466 221H470Q476 221 476 227V238"/>
+<g id="im13" data-from-rect="444,176,32,30"><image href="assets/library/r18_inspect_tone.jpg" x="337" y="250" width="279" height="186" preserveAspectRatio="none" clip-path="url(#c-im4)"/>
+<rect class="f-frame" style="stroke:var(--fig-badge,#1D3A8A);stroke-width:3" x="337" y="250" width="279" height="186" rx="5"/><text class="f-t" x="476.5" y="458" text-anchor="middle">tone-mapped</text></g>
+<g id="b13"><path style="fill:var(--fig-badge,#1D3A8A)" d="M337 250H365V274H341Q337 274 337 270Z"/><text class="f-tb" style="fill:#fff" x="351" y="268" text-anchor="middle">13</text></g>
+</svg>

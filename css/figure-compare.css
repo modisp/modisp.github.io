@@ -1,0 +1,265 @@
+/* Experiment comparison: example thumbnails, a Grid / Slider switch, and either a grid of every image under one shared zoom
+   or a three-way slider. Every section uses the same media width; the switch ends at its right edge. */
+
+.fc { --fc-lab: 0.9375rem; --fc-cap: 1rem; --fc-small: 0.875rem; --fc-tick: 0.8125rem; min-width: 0; width: 100%; }
+
+.fc [hidden] { display: none !important; }
+
+/* one block: the choices on top, the figure, the view toolbar underneath. Page ground, hairline-ruled bands, no nested boxes. */
+.fc__card { --surface-0: var(--paper); background: var(--paper); border: 0; border-block: var(--bw) solid var(--hairline); border-radius: 0; overflow: clip; overflow-clip-margin: 6px; }   /* page ground, no outline: part of the page, not a boxed widget */
+.fc__bar { padding: var(--s-4) 0 var(--s-5); border-bottom: var(--bw) solid var(--hairline); }
+/* the model / task / experiment switches share one wrapping row; the picker sits under them */
+.fc__ctl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-6); }
+.fc__ctl:not(:empty) { margin-bottom: var(--s-4); }
+.fc__head { margin-bottom: var(--s-2); }
+/* the figure: padded evenly, with a caption row under the images; Grid, Slider and Blink share one height, so the frame never holds blank reserve space. */
+.fc__frame { padding: var(--s-5) 0 var(--s-3); background: var(--surface-0); }
+.fc__fig { position: relative; display: flex; flex-direction: column; justify-content: center; }   /* centres a short grid only if the frame is held at the 260px floor */
+/* figure footer: the "Show heatmaps" checkbox on the left, the error-scale caption on the right (shown only while a heatmap or the colour bar is hovered or focused; its space is always reserved) */
+.fc__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-5); margin-top: var(--s-3); min-height: 24px; }
+.fc__legend { margin: 0; margin-left: auto; font-size: var(--fc-small); line-height: 20px; color: var(--ink-2); text-align: right; opacity: 0; transition: opacity var(--dur-fast) var(--ease-std); pointer-events: none; }
+.fc__legend.is-on { opacity: 1; }
+.fc__legend[hidden] { display: none; }
+.fc__chk { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: var(--s-2); min-height: 32px; font-size: var(--fc-small); font-weight: 500; letter-spacing: var(--tr-ui); color: var(--ink-1); cursor: pointer; }
+.fc__chk input { width: 18px; height: 18px; margin: 0; accent-color: var(--ours); cursor: pointer; }
+.fc__chk:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-1); }
+.fc__chk[hidden] { display: none; }
+[data-heat]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* dataset tooltip on a task button */
+.fc__tip { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 20; padding: 4px 8px; border-radius: var(--r-1); background: var(--ink-1); color: var(--paper); font-size: 0.8125rem; line-height: 1.3; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--dur-fast) var(--ease-std); }
+.switch__tab:hover > .fc__tip, .switch__tab:focus-visible > .fc__tip { opacity: 1; visibility: visible; }
+.fc__scene > .fc__tip { top: auto; bottom: calc(100% + 6px); }
+@media (hover: hover) { .fc__scene:hover > .fc__tip { opacity: 1; visibility: visible; } }
+.fc__scene:focus-visible > .fc__tip { opacity: 1; visibility: visible; }
+@media (hover: none) { .switch__tab:hover > .fc__tip { opacity: 0; visibility: hidden; } .switch__tab:focus-visible > .fc__tip { opacity: 1; visibility: visible; } }
+.fc__fig > .fc__stage { width: 100%; }
+.fc__tools { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-4); min-height: 60px; padding: var(--s-2) 0; border-top: var(--bw) solid var(--hairline); }
+.fc__tl { display: flex; align-items: center; gap: var(--s-3); }
+.fc__tlab { font-size: var(--fc-small); line-height: 1.3; font-weight: 600; letter-spacing: var(--tr-ui); color: var(--ink-2); }
+.fc__tr { display: flex; align-items: center; justify-content: flex-end; margin-left: auto; min-width: 0; }
+.fc__tr .zoom-pill { position: static; opacity: 1; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0; }
+.fc__tr .zoom-pill[hidden] { display: none; }
+.fc__tools .fc__blinkctl { padding-left: var(--s-4); border-left: var(--bw) solid var(--hairline-strong); }
+.fc__row { display: flex; align-items: center; gap: var(--s-3); min-height: 44px; }
+.fc__rlab { flex: none; font-size: var(--fc-lab); line-height: 1.3; font-weight: 600; letter-spacing: var(--tr-ui); color: var(--ink-1); }
+.fc__head { display: flex; align-items: baseline; }
+.fc__pick { display: flex; align-items: baseline; gap: var(--s-3); }
+.fc__picklab { font-size: var(--fc-lab); line-height: 1.3; font-weight: 600; letter-spacing: var(--tr-ui); color: var(--ink-1); }
+/* the picker is one scrolling row of fixed-size thumbnails at every width (own scroll container, snap, momentum, thin bar, edge fade) */
+.fc__scenes {
+  display: flex; flex-wrap: nowrap; gap: var(--s-3); min-width: 0; margin: 0 -4px; padding: 4px; position: relative;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity; scroll-padding-inline: 4px; scrollbar-width: thin; scrollbar-color: var(--hairline-strong) transparent;
+}
+.fc__scenes::-webkit-scrollbar { height: 6px; }
+.fc__scenes::-webkit-scrollbar-thumb { background: var(--hairline-strong); border-radius: var(--r-pill); }
+.fc__scenes.can-next { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+.fc__scenes.can-prev { -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(270deg, #000 calc(100% - 40px), transparent); }
+.fc__scenes.can-prev.can-next { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 40px), transparent); }
+.fc__scene { flex: none; scroll-snap-align: start; display: block; width: 144px; padding: 0; background: none; border: 0; text-align: left; color: var(--ink-2); position: relative; }
+.fc__thumb { position: relative; display: block; width: 144px; height: 96px; overflow: hidden; border-radius: var(--r-2); background: var(--surface-1); border: var(--bw) solid var(--hairline); outline: 2px solid transparent; outline-offset: 2px; transition: outline-color var(--dur-fast) var(--ease-std), border-color var(--dur-fast) var(--ease-std); }
+.fc__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .72; transition: opacity var(--dur-fast) var(--ease-std); }
+.fc__check { position: absolute; right: 6px; top: 6px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--ink-1); color: var(--paper); opacity: 0; transform: scale(.7); transition: opacity var(--dur-fast) var(--ease-std), transform var(--dur-fast) var(--ease-std); }
+.fc__check svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.fc__scene[aria-checked="true"] { color: var(--ink-1); }
+.fc__scene[aria-checked="true"] .fc__thumb { outline-color: var(--ink-1); border-color: var(--ink-1); }
+.fc__scene[aria-checked="true"] img { opacity: 1; }
+.fc__scene[aria-checked="true"] .fc__check { opacity: 1; transform: none; }
+.fc__scene:focus-visible { outline: none; }
+.fc__scene:focus-visible .fc__thumb { outline: 2px solid var(--focus); }
+@media (hover: hover) { .fc__scene:not([aria-checked="true"]):hover .fc__thumb { border-color: var(--ink-3); } .fc__scene:hover img { opacity: 1; } .fc__scene:hover { color: var(--ink-1); } }
+
+.fc__switch { flex: none; width: 264px; max-width: 100%; }
+.fc__tl .fc__switch { width: 264px; }
+.fc .switch__tab { font-size: var(--fc-lab); }
+
+.fc__stage { position: relative; user-select: none; -webkit-user-select: none; outline-offset: 4px; border-radius: var(--r-2); }
+.fc__stage[data-mode] { }
+
+/* grid: one tile per image, label above, every image the same size; one transform (--zk --zx --zy) drives them all */
+.fc__grid { --zk: 1; --zx: 0px; --zy: 0px; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); column-gap: 36px; row-gap: var(--s-5); padding: var(--s-4) 10px var(--s-4); touch-action: pan-y; }
+.fc__grid.has-cbar { grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)) 80px; }
+.fc__grid.is-in .fc__tile { animation: fc-in 240ms var(--ease-out) both; }
+@keyframes fc-in { from { opacity: 0; } }
+/* each method's patch and error map sit in one container: a 2px border, a raised surface and a filled header strip (badge + method label) inside it.
+   Baseline = dashed grey border, grey-tinted header; MOD-ISP = solid vermilion border, vermilion-tinted header, so the two never differ by hue alone. */
+.fc__grid { --lp-x: 10px; --lp-t: 14px; --hz: 52px; }
+.fc__lane { --lane-c: var(--base-ink); position: relative; margin: calc(-1 * var(--lp-t)) calc(-1 * var(--lp-x)) -12px; border-radius: var(--r-3); border: 2px solid var(--lane-c); background: var(--surface-1); pointer-events: none; }
+.fc__lane--baseline { --lane-c: var(--base-ink); border-style: dashed; }
+.fc__lane--ours { --lane-c: var(--ours); }
+/* every tile in the first row starts at the top, with a label zone as tall as the container headers, so the input, the patches and the ground truth line up at their tops */
+.fc__tile { position: relative; display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; align-self: start; }
+.fc__tile--span { align-self: start; }
+.fc__lab { flex: none; display: flex; align-items: flex-start; font-size: var(--fc-lab); line-height: 24px; font-weight: 500; letter-spacing: var(--tr-ui); color: var(--ink-2); text-wrap: balance; }
+.fc__lab span { display: inline-block; }
+.fc__lab--zone { min-height: var(--hz); }
+.fc__lab--head { flex-direction: column; justify-content: center; gap: 2px; align-self: stretch; box-sizing: border-box; min-height: calc(var(--hz) + var(--lp-t) - 2px); margin: calc(2px - var(--lp-t)) calc(2px - var(--lp-x)) 0; padding: 6px calc(var(--lp-x) + 2px) 7px; border-radius: calc(var(--r-3) - 2px) calc(var(--r-3) - 2px) 0 0; border-bottom: 2px solid var(--lane-c, var(--base-ink)); }
+.fc__lab--base { --lane-c: var(--base-ink); color: var(--ink-1); background: color-mix(in srgb, var(--base) 22%, var(--surface-1)); }
+.fc__lab--ours { --lane-c: var(--ours); color: var(--ink-1); background: color-mix(in srgb, var(--ours) 16%, var(--surface-1)); }
+.fc__lab--head span { display: block; font-weight: 500; line-height: 22px; }
+.fc__badge { display: block; font-size: 0.75rem; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.fc__lab--base .fc__badge { color: var(--base-ink); }
+.fc__lab--ours .fc__badge { color: var(--ours-ink); }
+.fc__lab sub, .fc__tag sub { font-size: .75em; line-height: 0; vertical-align: -.25em; }
+.fc__cell { position: relative; width: 100%; overflow: hidden; border-radius: var(--r-2); background: var(--surface-1); }
+.fc__cell::after { content: ""; position: absolute; inset: 0; z-index: 1; border: var(--bw) solid var(--hairline); border-radius: inherit; pointer-events: none; }
+.fc__cell--ours::after { border-color: var(--ours); }
+.fc__cell .fc__l { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; object-fit: fill; transform: translate(var(--zx), var(--zy)) scale(var(--zk)); transform-origin: 50% 50%; will-change: transform; -webkit-user-drag: none; pointer-events: none; }
+.fc__grid.is-pix .fc__l { image-rendering: pixelated; }
+.fc__stage.is-grid.is-zoomed { cursor: grab; }
+.fc.is-drag .fc__stage.is-grid.is-zoomed { cursor: grabbing; }
+
+/* slider: one box, three layers, two handles */
+.fc__sbox { --fc-sw: 700px; position: relative; height: 600px; overflow: hidden; border-radius: var(--r-2); touch-action: pan-y; }
+.fc__stage.is-slider:not(.is-zoomed) .fc__sbox { cursor: ew-resize; }
+.fc__stage.is-blink .fc__world { background: var(--surface-1); }
+.fc__stage.is-zoomed .fc__sbox { cursor: grab; }
+.fc.is-drag .fc__stage.is-zoomed .fc__sbox { cursor: grabbing; }
+.fc__world { position: absolute; overflow: hidden; transform-origin: 50% 50%; background: var(--surface-1); will-change: transform; }
+.fc__world .fc__l { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; -webkit-user-drag: none; pointer-events: none; }
+.fc__world.is-pix .fc__l { image-rendering: pixelated; }
+.fc__edge { position: absolute; z-index: 2; border: var(--bw) solid var(--hairline); border-radius: var(--r-2); pointer-events: none; box-sizing: border-box; transition: opacity var(--dur-fast) var(--ease-std); }
+
+.fc__tags { position: absolute; z-index: 3; pointer-events: none; overflow: hidden; }
+.fc__tag {
+  position: absolute; top: 12px; transform: translateX(-50%); display: inline-flex; align-items: center; height: 32px; padding: 0 10px; border-radius: var(--r-1);
+  background: rgb(var(--glass-rgb) / .92); border: var(--bw) solid var(--hairline); color: var(--base-ink);
+  font-size: var(--fc-small); line-height: 1; font-weight: 500; white-space: nowrap; letter-spacing: var(--tr-ui);
+  transition: opacity var(--dur-fast) var(--ease-std);
+}
+.fc__tag { max-width: 190px; height: auto; min-height: 32px; padding-block: 6px; white-space: normal; text-align: center; line-height: 1.2; }
+.fc__tag--ours { background: var(--ours-tint); border-color: var(--ours-tint); color: var(--ours-ink); font-weight: 600; }
+
+/* handles: 2px white line with a 1px dark line each side, a 40px grip in the middle */
+.fc__handle { position: absolute; z-index: 4; width: 24px; cursor: ew-resize; touch-action: none; outline: none; }
+.fc__handle[hidden] { display: none; }
+.fc__line { position: absolute; left: 11px; top: 0; bottom: 0; width: 2px; background: var(--handle); box-shadow: -1px 0 0 rgba(22, 24, 27, .35), 1px 0 0 rgba(22, 24, 27, .35); pointer-events: none; }
+.fc__grip {
+  position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; display: grid; place-items: center;
+  background: var(--surface-0); border: var(--bw) solid var(--hairline-strong); border-radius: 50%;
+  box-shadow: 0 1px 3px rgb(var(--shadow-rgb) / .16);
+  transition: border-color var(--dur-fast) var(--ease-std), background-color var(--dur-fast) var(--ease-std);
+}
+.fc__grip::after { content: ""; position: absolute; inset: -2px; }
+.fc__grip svg { width: 24px; height: 24px; fill: none; stroke: var(--ink-1); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .fc__handle:hover .fc__grip { border-color: var(--ink-1); } }
+.fc__handle.is-on .fc__grip { background: var(--surface-1); border-color: var(--ink-1); }
+.fc__handle:focus-visible .fc__grip { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.fc__crop { position: absolute; z-index: 1; font-size: var(--fc-small); line-height: 1.4; color: var(--ink-2); white-space: nowrap; pointer-events: none; }
+.fc__crop[hidden] { display: none; }
+
+/* error colour bar: vertical, in its own column beside the error images, as tall as one of them */
+.fc__cbar-body { display: flex; align-items: stretch; gap: var(--s-2); height: var(--ch, 120px); }
+.fc__cbar-grad { flex: none; width: 14px; border-radius: var(--r-1); border: var(--bw) solid var(--hairline); background: linear-gradient(0deg, #000004, #1b0c41 10%, #420a68 20%, #6a176e 30%, #932667 40%, #bc3754 50%, #dd513a 60%, #f37819 70%, #fca50a 80%, #f6d746 90%, #fcffa4); }   /* the same inferno stops the page uses to colour the error maps */
+.fc__cbar-ticks { display: flex; flex-direction: column; justify-content: space-between; font: 400 var(--fc-tick)/1.2 var(--font-mono); font-feature-settings: "tnum" 1, "zero" 1; color: var(--ink-2); }
+/* the paper's metric for an image (PSNR or angular error), under it in the grid and as a second line in the slider and blink tags */
+.fc__metric { margin-top: calc(-1 * var(--s-1)); font-size: var(--fc-small); line-height: 1.3; font-weight: 500; color: var(--ink-1); font-variant-numeric: tabular-nums; letter-spacing: var(--tr-ui); }
+.fc__tag { flex-direction: column; }
+.fc__tagm { display: block; font-size: 0.8125rem; line-height: 1.25; font-weight: 500; font-variant-numeric: tabular-nums; }
+.fc__btag .fc__tagm { margin-top: 1px; }
+.fc__l.is-fail { visibility: hidden; }
+.fc__help { font-size: var(--fc-small); line-height: 1.4; color: var(--ink-3); text-align: right; }
+
+/* blink: one image dissolving between baseline and MOD-ISP, with a pause button and a manual choice */
+.fc__blinkctl { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
+.fc__bsw { width: 200px; }
+.fc__btag { transform: none; max-width: calc(100% - 24px); text-align: left; display: flex; flex-direction: column; gap: 1px; padding: 6px 12px 7px; border: 2px dashed var(--base-ink); background: color-mix(in srgb, var(--base) 22%, var(--surface-1)); color: var(--ink-1); font-weight: 500; font-size: var(--fc-small); }
+.fc__btag.fc__tag--ours { border: 2px solid var(--ours); background: color-mix(in srgb, var(--ours) 16%, var(--surface-1)); color: var(--ink-1); }
+.fc__btag-k { font-size: 0.75rem; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--base-ink); }
+.fc__btag.fc__tag--ours .fc__btag-k { color: var(--ours-ink); }
+.fc__stage.is-blink .fc__sbox { cursor: pointer; }
+.fc__stage.is-blink .fc__edge { border: 3px dashed var(--base-ink); }
+.fc__stage.is-blink.is-shown-ours .fc__edge { border: 3px solid var(--ours); }
+
+.fc__capline { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-5); }
+.fc__caption { flex: 1 1 auto; margin: 0; max-width: var(--w-read); font-size: var(--fc-cap); line-height: 1.5; font-weight: 500; color: var(--ink-1); }
+.fc__note { margin-top: var(--s-2); max-width: var(--w-read); font-size: var(--fc-cap); line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.fc__note sub { font-size: .75em; line-height: 0; vertical-align: -.25em; }
+
+/* tablet and phone: smaller thumbnails in the same scrolling row */
+@media (max-width: 1023px) {
+  .fc__sbox { --fc-sw: 550px; height: 480px; }
+  .fc__scenes { gap: var(--s-2); }
+  .fc__scene { width: 96px; }
+  .fc__thumb { width: 96px; height: 64px; }
+  .fc__check { width: 18px; height: 18px; right: 4px; top: 4px; }
+  .fc__check svg { width: 12px; height: 12px; }
+}
+
+/* phone and small tablet: one column, the figure redrawn for a narrow screen */
+@media (max-width: 767px) {
+  .fc { --fc-lab: 0.875rem; }
+  .fc__scene, .fc__thumb { width: 68px; }
+  .fc__thumb { height: 48px; }
+  .fc__row { flex-direction: column; align-items: stretch; gap: var(--s-1); min-height: 0; }
+  .fc__ctl { gap: var(--s-3); }
+  .fc__ctl > .fc__row { flex: 1 1 100%; }
+  .fc__bar { padding: var(--s-3) 0 var(--s-4); }
+  .fc__frame { padding: var(--s-2) 0 var(--s-3); }
+  .fc__grid { --lp-x: 6px; --lp-t: 8px; --hz: 0px; }
+  .fc__lane { margin: calc(-1 * var(--lp-t)) calc(-1 * var(--lp-x)) -8px; grid-column: var(--mc, auto) !important; grid-row: var(--mr, auto) / span var(--ms, 2) !important; }
+  .fc__foot { flex-direction: column; align-items: flex-start; gap: var(--s-1); }
+  .fc__legend { margin-left: 0; text-align: left; min-height: 40px; }
+  .fc__chk { min-height: 44px; }
+  .fc__switch, .fc__tl .fc__switch { width: 100%; }
+
+  /* grid: two equal columns, error maps under their images, the error scale in a narrow column beside the error row */
+  .fc__grid, .fc__grid.has-cbar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5) 28px; padding: var(--s-4) 6px var(--s-3); }
+  .fc__grid.has-err, .fc__grid.has-err.has-cbar { grid-template-columns: repeat(2, minmax(0, 1fr)) 72px; }
+  .fc__tile { grid-column: var(--mc, auto) !important; grid-row: var(--mr, auto) !important; align-self: stretch; }
+  .fc__lab { line-height: 20px; }
+  .fc__tile:not(.fc__cbar) .fc__lab--head { min-height: 0; }
+  .fc__lab--zone { min-height: 0; }
+  .fc__tile--span { align-self: start !important; }
+  .fc__cbar { align-self: end; }
+  .fc__cbar .fc__lab { justify-content: flex-start; }
+  .fc__cbar-ticks { font-size: 0.875rem; }
+
+  /* slider and blink: full frame width, aspect ratio kept, 44px grips, tags wrapped inside their segment */
+  .fc__sbox { --fc-sw: 9999px; }
+  .fc__tag { top: 8px; min-height: 28px; padding: 4px 5px; font-size: 0.875rem; letter-spacing: -0.01em; max-width: none; text-align: left; transform: none; overflow-wrap: anywhere; }
+  .fc__btag { max-width: calc(100% - 16px); }
+  .fc__handle { width: 44px; }
+  .fc__line { left: 21px; }
+  .fc__grip { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+
+  /* view toolbar: View switch on the first row, blink controls and zoom hint on the second */
+  .fc__tools { flex-direction: column; align-items: stretch; gap: var(--s-3); padding: var(--s-3) 0; }
+  .fc__tl { flex-direction: column; align-items: stretch; gap: var(--s-1); width: 100%; }
+  .fc__tl .switch { min-height: 44px; }
+  .fc__tl .switch__tab { min-height: 40px; }
+  .fc__tools .fc__blinkctl { padding-left: 0; border-left: 0; flex-wrap: nowrap; gap: var(--s-2); }
+  .fc__bsw { flex: 1 1 auto; width: auto; min-width: 0; }
+  .fc__bsw .switch__tab { min-height: 38px; font-size: 0.875rem; }
+  .fc__tr { margin-left: 0; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
+  .fc__help { text-align: left; }
+  .fc__tr .zoom-pill { margin-left: auto; }
+  .fc__tr .zoom-pill__fit { height: 44px; padding: 0 var(--s-4); background: var(--surface-1); border: var(--bw) solid var(--hairline-strong); }
+  .fc__tr .zoom-pill__pct { font-size: 0.875rem; }
+  .fc__tr .zoom-pill__sep { display: none; }
+  .fc__tr .zoom-pill__fit::after { inset: 0; }
+  .fc__capline { margin-top: var(--s-3); }
+}
+@media (pointer: coarse) { .fc__tr .zoom-pill__fit { min-height: 44px; } }
+@media (max-width: 399px) { .fc__tag { font-size: 0.8125rem; padding: 4px 4px; letter-spacing: -0.02em; } }
+
+/* phone: each label is a chip inside its own tile (bottom-left of the image); slider and blink tags are small chips at the bottom corners */
+@media (max-width: 767px) {
+  .fc__tile { position: relative; }
+  .fc__tile:not(.fc__cbar) .fc__lab:not(.fc__lab--head) { position: absolute; left: 4px; bottom: 4px; z-index: 3; flex: none; min-height: 0; max-width: calc(100% - 8px); padding: 2px 5px; border-radius: var(--r-1); background: rgb(var(--glass-rgb) / .88); font-size: 0.75rem; line-height: 1.25; font-weight: 500; text-wrap: pretty; pointer-events: none; }
+  .fc__tile:not(.fc__cbar) .fc__lab:not(.fc__lab--head) span { display: inline; }
+  .fc__lab--head span { font-size: 0.8125rem; line-height: 17px; }
+  .fc__btag { top: 8px; bottom: auto; }
+  .fc__tag { top: auto; bottom: 6px; min-height: 0; padding: 2px 5px; font-size: 0.75rem; line-height: 1.2; letter-spacing: 0; background: rgb(var(--glass-rgb) / .8); }
+  .fc__tag--ours { background: var(--ours-tint); }
+}
+
+/* wide screens: a long error label ("Error: ... (MOD-ISP)") stays on one line instead of breaking inside "color-corrected" */
+@media (min-width: 1100px) { .fc__lab:not(.fc__lab--head) { white-space: nowrap; } }
+
+/* phones: the label chip sits on the image, above the metric line that follows it */
+@media (max-width: 767px) {
+  .fc__metric { line-height: 18px; font-size: 0.8125rem; }
+  .fc__tile.has-m:not(.fc__cbar) .fc__lab:not(.fc__lab--head) { bottom: 26px; }
+}

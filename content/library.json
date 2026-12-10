@@ -1,0 +1,3702 @@
+{
+ "install": "pip install modisp",
+ "examples": [
+  {
+   "id": "render",
+   "label": "Render a DNG",
+   "caption": "With a single line, MOD-ISP renders a raw DNG into an image ready for display.",
+   "code": [
+    "import modisp",
+    "srgb_image = modisp(\"raw.dng\")  # (1, 3, H, W)",
+    "",
+    "from torchvision.utils import save_image",
+    "save_image(srgb_image, \"out.png\")"
+   ],
+   "beats": [
+    [
+     0.4,
+     1
+    ],
+    [
+     1.0,
+     2
+    ],
+    [
+     5.5,
+     4
+    ],
+    [
+     6.3,
+     5
+    ]
+   ],
+   "end": 10.0,
+   "hold": 2.5,
+   "events": [
+    {
+     "t": 2.0,
+     "id": "dng-icon",
+     "a": "enter",
+     "d": 0.5
+    },
+    {
+     "t": 3.0,
+     "id": "a-in",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 2.5,
+     "id": "modisp",
+     "a": "enter",
+     "d": 0.5
+    },
+    {
+     "t": 3.5,
+     "id": "modisp-flash",
+     "a": "pulse",
+     "d": 0.4
+    },
+    {
+     "t": 4.0,
+     "id": "a-out",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 4.3,
+     "id": "srgb",
+     "a": "enter",
+     "d": 0.6
+    },
+    {
+     "t": 6.4,
+     "id": "row",
+     "a": "move",
+     "d": 0.6,
+     "to": [
+      0,
+      -112
+     ]
+    },
+    {
+     "t": 7.1,
+     "id": "a-save",
+     "a": "draw",
+     "d": 0.5
+    },
+    {
+     "t": 7.4,
+     "id": "save-lbl",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 7.7,
+     "id": "png-sheet",
+     "a": "show",
+     "d": 0.5
+    },
+    {
+     "t": 8.3,
+     "id": "saved",
+     "a": "show",
+     "d": 0.2
+    },
+    {
+     "t": 8.4,
+     "id": "cover",
+     "a": "clip",
+     "d": 1.3,
+     "inset": [
+      160,
+      0,
+      0,
+      0
+     ],
+     "e": "inout"
+    }
+   ],
+   "images": {
+    "img-srgb": "assets/library/r18_render_srgb.jpg",
+    "img-saved": "assets/library/r18_render_srgb.jpg"
+   }
+  },
+  {
+   "id": "inspect",
+   "label": "Inspecting intermediate stages",
+   "caption": "MOD-ISP can return the intermediate image after any of its processing stages.",
+   "code": [
+    "import modisp",
+    "srgb_image, intermediates = modisp(\"raw.dng\", return_intermediates=True)",
+    "demosaiced = intermediates[\"demosaic\"]  # stage 4",
+    "tone_mapped = intermediates[\"tone_map\"]  # stage 13"
+   ],
+   "beats": [
+    [
+     0,
+     1
+    ],
+    [
+     0.9,
+     2
+    ],
+    [
+     6.9,
+     3
+    ],
+    [
+     9.6,
+     4
+    ]
+   ],
+   "end": 12.6,
+   "hold": 2.5,
+   "events": [
+    {
+     "t": 0.9,
+     "id": "dng",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 1.2,
+     "id": "a1",
+     "a": "draw",
+     "d": 0.4
+    },
+    {
+     "t": 1.7,
+     "id": "mod",
+     "a": "show",
+     "d": 0.5
+    },
+    {
+     "t": 2.2,
+     "id": "fl",
+     "a": "pulse",
+     "d": 0.5
+    },
+    {
+     "t": 2.4,
+     "id": "a3",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 2.8,
+     "id": "brk",
+     "a": "draw",
+     "d": 0.5
+    },
+    {
+     "t": 3.1,
+     "id": "lbl",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 3.3,
+     "id": "s1",
+     "a": "show",
+     "d": 0.2
+    },
+    {
+     "t": 3.3,
+     "id": "fl",
+     "a": "pulse",
+     "d": 0.5
+    },
+    {
+     "t": 3.5,
+     "id": "s2",
+     "a": "show",
+     "d": 0.2
+    },
+    {
+     "t": 3.5,
+     "id": "n2",
+     "a": "show",
+     "d": 0.2
+    },
+    {
+     "t": 3.7,
+     "id": "s3",
+     "a": "show",
+     "d": 0.2
+    },
+    {
+     "t": 3.9,
+     "id": "s4",
+     "a": "show",
+     "d": 0.15
+    },
+    {
+     "t": 3.9,
+     "id": "n4",
+     "a": "show",
+     "d": 0.2
+    },
+    {
+     "t": 4.02,
+     "id": "s5",
+     "a": "show",
+     "d": 0.15
+    },
+    {
+     "t": 4.14,
+     "id": "s6",
+     "a": "show",
+     "d": 0.15
+    },
+    {
+     "t": 4.26,
+     "id": "s7",
+     "a": "show",
+     "d": 0.15
+    },
+    {
+     "t": 4.38,
+     "id": "s8",
+     "a": "show",
+     "d": 0.15
+    },
+    {
+     "t": 4.38,
+     "id": "fl",
+     "a": "pulse",
+     "d": 0.46
+    },
+    {
+     "t": 4.5,
+     "id": "s9",
+     "a": "show",
+     "d": 0.15
+    },
+    {
+     "t": 4.62,
+     "id": "s10",
+     "a": "show",
+     "d": 0.15
+    },
+    {
+     "t": 4.74,
+     "id": "s11",
+     "a": "show",
+     "d": 0.15
+    },
+    {
+     "t": 4.86,
+     "id": "s12",
+     "a": "show",
+     "d": 0.15
+    },
+    {
+     "t": 4.86,
+     "id": "fl",
+     "a": "pulse",
+     "d": 0.5
+    },
+    {
+     "t": 4.98,
+     "id": "s13",
+     "a": "show",
+     "d": 0.15
+    },
+    {
+     "t": 5.1,
+     "id": "s14",
+     "a": "show",
+     "d": 0.15
+    },
+    {
+     "t": 5.22,
+     "id": "s15",
+     "a": "show",
+     "d": 0.15
+    },
+    {
+     "t": 5.6,
+     "id": "s16",
+     "a": "show",
+     "d": 0.25
+    },
+    {
+     "t": 5.6,
+     "id": "a2",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 5.9,
+     "id": "fl",
+     "a": "pulse",
+     "d": 0.5
+    },
+    {
+     "t": 6.1,
+     "id": "s17",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 6.1,
+     "id": "out",
+     "a": "enter",
+     "d": 0.5
+    },
+    {
+     "t": 6.9,
+     "id": "sel4",
+     "a": "show",
+     "d": 0.2
+    },
+    {
+     "t": 6.9,
+     "id": "n4b",
+     "a": "show",
+     "d": 0.2
+    },
+    {
+     "t": 7.1,
+     "id": "z4",
+     "a": "draw",
+     "d": 0.45
+    },
+    {
+     "t": 7.6,
+     "id": "im4",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 8.65,
+     "id": "b4",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 9.6,
+     "id": "sel13",
+     "a": "show",
+     "d": 0.2
+    },
+    {
+     "t": 9.6,
+     "id": "n13",
+     "a": "exit",
+     "d": 0.2
+    },
+    {
+     "t": 9.6,
+     "id": "n13b",
+     "a": "show",
+     "d": 0.2
+    },
+    {
+     "t": 9.8,
+     "id": "z13",
+     "a": "draw",
+     "d": 0.45
+    },
+    {
+     "t": 10.25,
+     "id": "im13",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 11.25,
+     "id": "b13",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 7.6,
+     "id": "im4",
+     "a": "clip",
+     "d": 1.0,
+     "inset0": [
+      0,
+      0,
+      194,
+      0
+     ],
+     "inset": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "e": "inout"
+    },
+    {
+     "t": 10.25,
+     "id": "im13",
+     "a": "clip",
+     "d": 1.0,
+     "inset0": [
+      0,
+      0,
+      194,
+      0
+     ],
+     "inset": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "e": "inout"
+    },
+    {
+     "t": 6.9,
+     "id": "n4",
+     "a": "exit",
+     "d": 0.2
+    },
+    {
+     "t": 4.98,
+     "id": "n13",
+     "a": "show",
+     "d": 0.2
+    }
+   ],
+   "images": {}
+  },
+  {
+   "id": "modify",
+   "label": "Modifying the pipeline",
+   "caption": "MOD-ISP is modular: you can remove any stage or insert your own.",
+   "code": [
+    "import modisp",
+    "",
+    "pipeline = modisp.StandardPipeline()",
+    "srgb_before = pipeline(\"raw.dng\")",
+    "pipeline.remove(\"tone_map\")",
+    "pipeline.insert_after(\"profile_lut\", my_tone_net)",
+    "srgb_after = pipeline(\"raw.dng\")",
+    "difference = (srgb_before - srgb_after).abs().mean(dim=1)  # per-pixel, shown as a heatmap"
+   ],
+   "beats": [
+    [
+     0,
+     1
+    ],
+    [
+     2.0,
+     3
+    ],
+    [
+     4.0,
+     4
+    ],
+    [
+     6.5,
+     5
+    ],
+    [
+     10.0,
+     6
+    ],
+    [
+     13.5,
+     7
+    ],
+    [
+     17.3,
+     8
+    ]
+   ],
+   "end": 20.9,
+   "hold": 2.5,
+   "events": [
+    {
+     "t": 2.0,
+     "id": "cont",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 2.0,
+     "id": "tab",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 2.0,
+     "id": "tab-t",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 2.3,
+     "id": "chipL",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 2.55,
+     "id": "st12",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 2.8,
+     "id": "st13",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 3.05,
+     "id": "chipR",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 4.0,
+     "id": "dng",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 4.3,
+     "id": "a-in",
+     "a": "draw",
+     "d": 0.35
+    },
+    {
+     "t": 4.3,
+     "id": "a-in",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 4.7,
+     "id": "flash",
+     "a": "pulse",
+     "d": 0.4
+    },
+    {
+     "t": 5.1,
+     "id": "a-out",
+     "a": "draw",
+     "d": 0.5
+    },
+    {
+     "t": 5.6,
+     "id": "a-in",
+     "a": "exit",
+     "d": 0.2
+    },
+    {
+     "t": 5.7,
+     "id": "out",
+     "a": "show",
+     "d": 0.5
+    },
+    {
+     "t": 6.3,
+     "id": "a-out",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 6.35,
+     "id": "out",
+     "a": "move",
+     "d": 0.7,
+     "to": [
+      -424,
+      0
+     ],
+     "e": "inout"
+    },
+    {
+     "t": 6.5,
+     "id": "slot13",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 6.5,
+     "id": "remgrp",
+     "a": "show",
+     "d": 0.2
+    },
+    {
+     "t": 6.55,
+     "id": "st13",
+     "a": "exit",
+     "d": 0.1
+    },
+    {
+     "t": 6.8,
+     "id": "xmark",
+     "a": "draw",
+     "d": 0.45
+    },
+    {
+     "t": 7.5,
+     "id": "remarr",
+     "a": "draw",
+     "d": 0.5
+    },
+    {
+     "t": 8.1,
+     "id": "remt",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 8.4,
+     "id": "remgrp",
+     "a": "move",
+     "d": 0.8,
+     "to": [
+      -110,
+      38
+     ],
+     "e": "inout"
+    },
+    {
+     "t": 8.4,
+     "id": "remgrp",
+     "a": "exit",
+     "d": 0.8
+    },
+    {
+     "t": 9.7,
+     "id": "remarr",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 9.7,
+     "id": "remt",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 10.3,
+     "id": "insblk",
+     "a": "move",
+     "d": 0.01,
+     "to": [
+      0,
+      92
+     ]
+    },
+    {
+     "t": 10.4,
+     "id": "insblk",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 10.9,
+     "id": "insarr",
+     "a": "draw",
+     "d": 0.4
+    },
+    {
+     "t": 11.6,
+     "id": "insblk",
+     "a": "move",
+     "d": 0.6,
+     "to": [
+      0,
+      0
+     ],
+     "e": "inout"
+    },
+    {
+     "t": 11.6,
+     "id": "insarr",
+     "a": "exit",
+     "d": 0.2
+    },
+    {
+     "t": 12.2,
+     "id": "slot13",
+     "a": "exit",
+     "d": 0.1
+    },
+    {
+     "t": 13.6,
+     "id": "a-in",
+     "a": "draw",
+     "d": 0.35
+    },
+    {
+     "t": 13.6,
+     "id": "a-in",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 14.0,
+     "id": "flash",
+     "a": "pulse",
+     "d": 0.4
+    },
+    {
+     "t": 14.4,
+     "id": "a-out2",
+     "a": "draw",
+     "d": 0.5
+    },
+    {
+     "t": 14.45,
+     "id": "a-in",
+     "a": "exit",
+     "d": 0.2
+    },
+    {
+     "t": 15.0,
+     "id": "out2",
+     "a": "show",
+     "d": 0.5
+    },
+    {
+     "t": 15.55,
+     "id": "a-out2",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 17.4,
+     "id": "out2",
+     "a": "move",
+     "d": 0.6,
+     "to": [
+      -212,
+      0
+     ],
+     "e": "inout"
+    },
+    {
+     "t": 18.0,
+     "id": "minus",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 18.55,
+     "id": "equals",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 19.1,
+     "id": "diff",
+     "a": "show",
+     "d": 0.6
+    }
+   ],
+   "images": {
+    "img-out1": "assets/library/r18_modify_before.jpg",
+    "img-out2": "assets/library/r18_modify_after.jpg",
+    "img-diff": "assets/library/r18_modify_difference.jpg"
+   }
+  },
+  {
+   "id": "custom",
+   "label": "Adding custom modules",
+   "caption": "MOD-ISP lets you define your own modules and insert them at any point.",
+   "code": [
+    "import torch, modisp",
+    "class Gain(torch.nn.Module):",
+    "    def forward(self, x):",
+    "        return x * 1.2",
+    "pipeline = modisp.StandardPipeline()",
+    "pipeline.insert_after(\"white_balance\", Gain())",
+    "srgb_image = pipeline(\"raw.dng\")"
+   ],
+   "beats": [
+    [
+     0,
+     1
+    ],
+    [
+     0.4,
+     2
+    ],
+    [
+     1.5,
+     3
+    ],
+    [
+     2.3,
+     4
+    ],
+    [
+     4.0,
+     5
+    ],
+    [
+     5.4,
+     6
+    ],
+    [
+     9.2,
+     7
+    ]
+   ],
+   "events": [
+    {
+     "t": 0.4,
+     "id": "g-big",
+     "a": "enter",
+     "d": 0.6
+    },
+    {
+     "t": 1.5,
+     "id": "a-in",
+     "a": "draw",
+     "d": 0.5
+    },
+    {
+     "t": 1.7,
+     "id": "a-in-l",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 2.4,
+     "id": "mul",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 3.0,
+     "id": "a-out",
+     "a": "draw",
+     "d": 0.5
+    },
+    {
+     "t": 3.2,
+     "id": "a-out-l",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 4.0,
+     "id": "g-big",
+     "a": "move",
+     "d": 0.6,
+     "to": [
+      0,
+      48
+     ],
+     "e": "inout"
+    },
+    {
+     "t": 4.5,
+     "id": "cont",
+     "a": "show",
+     "d": 0.6
+    },
+    {
+     "t": 4.5,
+     "id": "g-left",
+     "a": "show",
+     "d": 0.5
+    },
+    {
+     "t": 4.5,
+     "id": "g-right",
+     "a": "show",
+     "d": 0.5
+    },
+    {
+     "t": 5.4,
+     "id": "cont",
+     "a": "morph",
+     "d": 1.0,
+     "to": "cont-to",
+     "e": "inout"
+    },
+    {
+     "t": 5.4,
+     "id": "g-left",
+     "a": "move",
+     "d": 1.0,
+     "to": [
+      -48,
+      0
+     ],
+     "e": "inout"
+    },
+    {
+     "t": 5.4,
+     "id": "g-right",
+     "a": "move",
+     "d": 1.0,
+     "to": [
+      48,
+      0
+     ],
+     "e": "inout"
+    },
+    {
+     "t": 5.9,
+     "id": "slot",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 6.3,
+     "id": "g-big",
+     "a": "move",
+     "d": 1.3,
+     "to": [
+      -8,
+      -96
+     ],
+     "s": 0.282,
+     "e": "inout"
+    },
+    {
+     "t": 6.9,
+     "id": "g-big",
+     "a": "exit",
+     "d": 0.7
+    },
+    {
+     "t": 6.9,
+     "id": "g-small",
+     "a": "enter",
+     "d": 0.7,
+     "e": "inout"
+    },
+    {
+     "t": 7.6,
+     "id": "xyz-badge",
+     "a": "text",
+     "text": "9"
+    },
+    {
+     "t": 7.6,
+     "id": "rng-r",
+     "a": "text",
+     "text": "10–18"
+    },
+    {
+     "t": 7.6,
+     "id": "slot",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 7.9,
+     "id": "pl",
+     "a": "move",
+     "d": 0.6,
+     "to": [
+      0,
+      -16
+     ],
+     "e": "inout",
+     "s": 0.95
+    },
+    {
+     "t": 9.2,
+     "id": "dng-in",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 9.5,
+     "id": "a-dng",
+     "a": "draw",
+     "d": 0.4
+    },
+    {
+     "t": 9.6,
+     "id": "hl-wb",
+     "a": "pulse",
+     "d": 0.3
+    },
+    {
+     "t": 9.8,
+     "id": "hl-g",
+     "a": "pulse",
+     "d": 0.3
+    },
+    {
+     "t": 10.0,
+     "id": "hl-xyz",
+     "a": "pulse",
+     "d": 0.3
+    },
+    {
+     "t": 10.5,
+     "id": "a-img",
+     "a": "draw",
+     "d": 0.4
+    },
+    {
+     "t": 10.9,
+     "id": "img",
+     "a": "show",
+     "d": 0.6
+    }
+   ],
+   "images": {
+    "img-i": "assets/library/r18_custom_gain.jpg"
+   }
+  },
+  {
+   "id": "metadata",
+   "label": "Modifying metadata",
+   "caption": "MOD-ISP lets you render images with modified metadata.",
+   "code": [
+    "import modisp",
+    "raw, meta = modisp.load_raw(\"raw.dng\")",
+    "original_image = modisp(raw, meta)       # as shot",
+    "edited_meta = meta.replace(as_shot_neutral=[0.32, 1.0, 0.85])",
+    "edited_image = modisp(raw, edited_meta)  # warmer"
+   ],
+   "beats": [
+    [
+     0.4,
+     1
+    ],
+    [
+     1.6,
+     2
+    ],
+    [
+     8.1,
+     3
+    ],
+    [
+     11.7,
+     4
+    ],
+    [
+     14.1,
+     5
+    ]
+   ],
+   "end": 16.9,
+   "hold": 2.5,
+   "events": [
+    {
+     "t": 1.8,
+     "id": "file1",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 2.6,
+     "id": "blkA",
+     "a": "move",
+     "d": 0.01,
+     "to": [
+      232,
+      0
+     ]
+    },
+    {
+     "t": 2.6,
+     "id": "blkB",
+     "a": "move",
+     "d": 0.01,
+     "to": [
+      232,
+      0
+     ]
+    },
+    {
+     "t": 3.0,
+     "id": "split-a",
+     "a": "draw",
+     "d": 0.35
+    },
+    {
+     "t": 3.0,
+     "id": "split-b",
+     "a": "draw",
+     "d": 0.35
+    },
+    {
+     "t": 3.3,
+     "id": "blkA",
+     "a": "show",
+     "d": 0.35
+    },
+    {
+     "t": 3.3,
+     "id": "blkB",
+     "a": "show",
+     "d": 0.35
+    },
+    {
+     "t": 3.9,
+     "id": "gloss",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 3.9,
+     "id": "gloss",
+     "a": "clip",
+     "d": 0.4,
+     "inset0": [
+      0,
+      160,
+      0,
+      0
+     ],
+     "inset": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "e": "out"
+    },
+    {
+     "t": 6.9,
+     "id": "gloss",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 7.3,
+     "id": "file1",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 7.3,
+     "id": "split-a",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 7.3,
+     "id": "split-b",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 7.6,
+     "id": "blkA",
+     "a": "move",
+     "d": 0.8,
+     "to": [
+      0,
+      0
+     ],
+     "e": "inout"
+    },
+    {
+     "t": 7.6,
+     "id": "blkB",
+     "a": "move",
+     "d": 0.8,
+     "to": [
+      0,
+      0
+     ],
+     "e": "inout"
+    },
+    {
+     "t": 8.5,
+     "id": "box",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 9.1,
+     "id": "a-in1r",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 9.1,
+     "id": "a-in1m",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 9.5,
+     "id": "box-flash",
+     "a": "pulse",
+     "d": 0.4
+    },
+    {
+     "t": 9.8,
+     "id": "a-out1",
+     "a": "draw",
+     "d": 0.4
+    },
+    {
+     "t": 10.3,
+     "id": "out1",
+     "a": "show",
+     "d": 0.5
+    },
+    {
+     "t": 11.8,
+     "id": "a-in1r",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 11.8,
+     "id": "a-in1m",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 11.8,
+     "id": "a-out1",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 12.1,
+     "id": "old-plain",
+     "a": "exit",
+     "d": 0.2
+    },
+    {
+     "t": 12.1,
+     "id": "old-red",
+     "a": "show",
+     "d": 0.2
+    },
+    {
+     "t": 12.4,
+     "id": "strike",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 12.65,
+     "id": "card",
+     "a": "morph",
+     "d": 0.4,
+     "to": "card-to",
+     "e": "inout"
+    },
+    {
+     "t": 12.65,
+     "id": "more",
+     "a": "move",
+     "d": 0.4,
+     "to": [
+      0,
+      22
+     ],
+     "e": "inout"
+    },
+    {
+     "t": 12.9,
+     "id": "card-new",
+     "a": "enter",
+     "d": 0.4,
+     "e": "out"
+    },
+    {
+     "t": 14.2,
+     "id": "a-in2r",
+     "a": "draw",
+     "d": 0.4
+    },
+    {
+     "t": 14.2,
+     "id": "a-in2m",
+     "a": "draw",
+     "d": 0.4
+    },
+    {
+     "t": 14.7,
+     "id": "box-flash",
+     "a": "pulse",
+     "d": 0.4
+    },
+    {
+     "t": 15.0,
+     "id": "a-out2",
+     "a": "draw",
+     "d": 0.4
+    },
+    {
+     "t": 15.5,
+     "id": "out2",
+     "a": "show",
+     "d": 0.5
+    }
+   ],
+   "images": {
+    "img-as": "assets/library/real_meta_iphone_original.jpg",
+    "img-warm": "assets/library/real_meta_iphone_edited.jpg"
+   }
+  },
+  {
+   "id": "crop",
+   "label": "Crop processing",
+   "caption": "MOD-ISP can efficiently render a crop of the full image, and the result matches cropping the full render.",
+   "code": [
+    "import modisp, torch",
+    "crop = modisp.Crop(top=1050, left=1900, height=1100, width=1100, frame=\"output\")  # window in output pixels",
+    "patch = modisp(\"raw.dng\", crop=crop)  # renders only that window",
+    "full_image = modisp(\"raw.dng\")  # whole image, for comparison",
+    "cut_window = full_image[..., 1050:2150, 1900:3000]  # same window, cut from the full image",
+    "torch.allclose(patch, cut_window, atol=1e-6)  # True"
+   ],
+   "beats": [
+    [
+     0.4,
+     1
+    ],
+    [
+     1.4,
+     2
+    ],
+    [
+     4.4,
+     3
+    ],
+    [
+     15.0,
+     4
+    ],
+    [
+     19.0,
+     5
+    ],
+    [
+     23.8,
+     6
+    ]
+   ],
+   "hold": 2.5,
+   "events": [
+    {
+     "t": 1.7,
+     "id": "src",
+     "a": "show",
+     "d": 0.6
+    },
+    {
+     "t": 1.7,
+     "id": "dng-z",
+     "a": "show",
+     "d": 0.6,
+     "to": [
+      -86.44,
+      -0.97
+     ],
+     "s": 0.5714
+    },
+    {
+     "t": 1.7,
+     "id": "dng-name",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 2.7,
+     "id": "win-m",
+     "a": "draw",
+     "d": 0.6
+    },
+    {
+     "t": 3.3,
+     "id": "win-m-pulse",
+     "a": "pulse",
+     "d": 0.6
+    },
+    {
+     "t": 3.5,
+     "id": "crop-vals",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 3.8,
+     "id": "crop-def",
+     "a": "show",
+     "d": 0.5
+    },
+    {
+     "t": 4.7,
+     "id": "crop-vals",
+     "a": "exit",
+     "d": 0.35
+    },
+    {
+     "t": 4.7,
+     "id": "crop-def",
+     "a": "exit",
+     "d": 0.35
+    },
+    {
+     "t": 4.7,
+     "id": "dng-name",
+     "a": "exit",
+     "d": 0.35
+    },
+    {
+     "t": 5.0,
+     "id": "src",
+     "a": "move",
+     "d": 1.3,
+     "to": [
+      -222,
+      -90
+     ],
+     "s": 0.294118
+    },
+    {
+     "t": 5.0,
+     "id": "dng-z",
+     "a": "move",
+     "d": 1.3,
+     "to": [
+      -86.44,
+      -0.97
+     ],
+     "s": 0.5714
+    },
+    {
+     "t": 6.3,
+     "id": "full-frame",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 6.3,
+     "id": "win-s",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 6.7,
+     "id": "tile",
+     "a": "enter",
+     "d": 1.0,
+     "e": "inout"
+    },
+    {
+     "t": 7.7,
+     "id": "guide-m",
+     "a": "draw",
+     "d": 0.5
+    },
+    {
+     "t": 7.8,
+     "id": "tile-label",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 8.1,
+     "id": "arrow-t1",
+     "a": "draw",
+     "d": 0.4
+    },
+    {
+     "t": 8.5,
+     "id": "modisp1",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 8.9,
+     "id": "flash1",
+     "a": "pulse",
+     "d": 0.6
+    },
+    {
+     "t": 9.6,
+     "id": "arrow-t2",
+     "a": "draw",
+     "d": 0.6
+    },
+    {
+     "t": 10.9,
+     "id": "sq-a",
+     "a": "show",
+     "d": 0.6
+    },
+    {
+     "t": 11.3,
+     "id": "a-label",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 11.5,
+     "id": "tx2",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 14.6,
+     "id": "tx2",
+     "a": "exit",
+     "d": 0.4
+    },
+    {
+     "t": 15.4,
+     "id": "full",
+     "a": "move",
+     "d": 0.01,
+     "to": [
+      130,
+      0
+     ]
+    },
+    {
+     "t": 15.4,
+     "id": "full-label",
+     "a": "move",
+     "d": 0.01,
+     "to": [
+      130,
+      0
+     ]
+    },
+    {
+     "t": 15.4,
+     "id": "arrow-f1",
+     "a": "draw",
+     "d": 0.4
+    },
+    {
+     "t": 15.8,
+     "id": "modisp2",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 16.2,
+     "id": "flash2",
+     "a": "pulse",
+     "d": 0.6
+    },
+    {
+     "t": 16.9,
+     "id": "arrow-f2L",
+     "a": "draw",
+     "d": 0.4
+    },
+    {
+     "t": 17.3,
+     "id": "full",
+     "a": "show",
+     "d": 0.8
+    },
+    {
+     "t": 17.7,
+     "id": "full-label",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 19.4,
+     "id": "arrow-f2L",
+     "a": "exit",
+     "d": 0.01
+    },
+    {
+     "t": 19.4,
+     "id": "arrow-f2S",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 19.4,
+     "id": "arrow-f2S",
+     "a": "clip",
+     "d": 0.8,
+     "inset": [
+      0,
+      130,
+      0,
+      0
+     ],
+     "e": "inout"
+    },
+    {
+     "t": 19.4,
+     "id": "arrow-f2H",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 19.4,
+     "id": "arrow-f2H",
+     "a": "move",
+     "d": 0.8,
+     "to": [
+      -130,
+      0
+     ],
+     "e": "inout"
+    },
+    {
+     "t": 19.4,
+     "id": "full",
+     "a": "move",
+     "d": 0.8,
+     "to": [
+      0,
+      0
+     ],
+     "e": "inout"
+    },
+    {
+     "t": 19.4,
+     "id": "full-label",
+     "a": "move",
+     "d": 0.8,
+     "to": [
+      0,
+      0
+     ],
+     "e": "inout"
+    },
+    {
+     "t": 20.6,
+     "id": "win-f",
+     "a": "draw",
+     "d": 0.6
+    },
+    {
+     "t": 21.2,
+     "id": "win-f-pulse",
+     "a": "pulse",
+     "d": 0.6
+    },
+    {
+     "t": 22.0,
+     "id": "sq-b",
+     "a": "enter",
+     "d": 0.9,
+     "e": "inout"
+    },
+    {
+     "t": 22.9,
+     "id": "guide-b",
+     "a": "draw",
+     "d": 0.5
+    },
+    {
+     "t": 22.9,
+     "id": "b-label",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 24.2,
+     "id": "flash-a",
+     "a": "pulse",
+     "d": 0.8
+    },
+    {
+     "t": 24.2,
+     "id": "flash-b",
+     "a": "pulse",
+     "d": 0.8
+    },
+    {
+     "t": 25.0,
+     "id": "arrow-d1",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 25.0,
+     "id": "arrow-d2",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 25.3,
+     "id": "same-label",
+     "a": "show",
+     "d": 0.5
+    }
+   ],
+   "images": {
+    "img-tile": "assets/library/r18_crop_win.png",
+    "img-mosaic": "assets/library/r18_crop_mosaic.png",
+    "img-full": "assets/library/r18_crop_full.jpg",
+    "img-a": "assets/library/r18_crop_patch.jpg",
+    "img-b": "assets/library/r18_crop_patch.jpg"
+   },
+   "end": 14.4
+  },
+  {
+   "id": "batch",
+   "label": "Batch processing",
+   "caption": "MOD-ISP can batch multiple DNGs and then process them in a single forward pass.",
+   "code": [
+    "import modisp",
+    "paths = [\"a.dng\", \"b.dng\", \"c.dng\", \"d.dng\"]",
+    "srgb_outputs = modisp(paths)  # any mix of cameras"
+   ],
+   "beats": [
+    [
+     0.4,
+     1
+    ],
+    [
+     2.2,
+     2
+    ],
+    [
+     4.2,
+     3
+    ]
+   ],
+   "end": 8.2,
+   "hold": 2.5,
+   "init": [],
+   "events": [
+    {
+     "t": 2.5,
+     "id": "hdr-in",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 2.5,
+     "id": "row-0",
+     "a": "enter",
+     "d": 0.4,
+     "e": "out"
+    },
+    {
+     "t": 2.65,
+     "id": "row-1",
+     "a": "enter",
+     "d": 0.4,
+     "e": "out"
+    },
+    {
+     "t": 2.8,
+     "id": "row-2",
+     "a": "enter",
+     "d": 0.4,
+     "e": "out"
+    },
+    {
+     "t": 2.95,
+     "id": "row-3",
+     "a": "enter",
+     "d": 0.4,
+     "e": "out"
+    },
+    {
+     "t": 4.3,
+     "id": "ins",
+     "a": "move",
+     "d": 0.7,
+     "to": [
+      -175,
+      0
+     ]
+    },
+    {
+     "t": 5.2,
+     "id": "isp",
+     "a": "show",
+     "d": 0.5
+    },
+    {
+     "t": 5.2,
+     "id": "merge",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 5.3,
+     "id": "s0",
+     "a": "draw",
+     "d": 0.4
+    },
+    {
+     "t": 5.3,
+     "id": "s1",
+     "a": "draw",
+     "d": 0.4
+    },
+    {
+     "t": 5.3,
+     "id": "s2",
+     "a": "draw",
+     "d": 0.4
+    },
+    {
+     "t": 5.3,
+     "id": "s3",
+     "a": "draw",
+     "d": 0.4
+    },
+    {
+     "t": 5.6,
+     "id": "main-in",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 6.0,
+     "id": "isp-flash",
+     "a": "pulse",
+     "d": 0.4
+    },
+    {
+     "t": 6.4,
+     "id": "main-out",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 6.6,
+     "id": "hdr-out",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 6.7,
+     "id": "o0",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 6.7,
+     "id": "o1",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 6.7,
+     "id": "o2",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 6.7,
+     "id": "o3",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 7.0,
+     "id": "out-0",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 7.15,
+     "id": "out-1",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 7.3,
+     "id": "out-2",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 7.45,
+     "id": "out-3",
+     "a": "show",
+     "d": 0.4
+    }
+   ],
+   "images": {
+    "in-0": "assets/library/r18_batch_mosaic_nikon_p1000.png",
+    "in-1": "assets/library/r18_batch_mosaic_pixel_8_pro.png",
+    "in-2": "assets/library/r18_batch_mosaic_hasselblad_l2d.png",
+    "in-3": "assets/library/r18_batch_mosaic_iphone_15_plus.png"
+   }
+  },
+  {
+   "id": "train",
+   "label": "Train through MOD-ISP",
+   "caption": "MOD-ISP is differentiable, so we can train a raw network (a denoiser in this example) with a loss on the rendered sRGB image.",
+   "code": [
+    "import modisp, torch.nn.functional as F",
+    "def train_loop(denoiser, opt):",
+    "    clean_raw, meta = modisp.load_raw(\"clean.dng\")",
+    "    noisy_raw, _ = modisp.load_raw(\"noisy.dng\")",
+    "    pred_raw = denoiser(noisy_raw)",
+    "    loss = F.mse_loss(modisp(pred_raw, meta), modisp(clean_raw, meta))",
+    "    loss.backward(); opt.step(); opt.zero_grad()",
+    "",
+    "for step in range(num_steps):",
+    "    train_loop(denoiser, opt)"
+   ],
+   "beats": [
+    [
+     0,
+     1
+    ],
+    [
+     0.1,
+     2
+    ],
+    [
+     0.2,
+     3
+    ],
+    [
+     1.8,
+     4
+    ],
+    [
+     3.6,
+     5
+    ],
+    [
+     6.8,
+     6
+    ],
+    [
+     12.5,
+     7
+    ],
+    [
+     15.9,
+     9,
+     {
+      "type": 3,
+      "read": 0.3,
+      "gap": 0.1,
+      "scale": 1
+     }
+    ],
+    [
+     16.35,
+     10,
+     {
+      "w": 1,
+      "read": 0.15,
+      "gap": 0.1,
+      "scale": 1
+     }
+    ],
+    [
+     22.45,
+     9,
+     {
+      "type": 6,
+      "read": 0.45,
+      "gap": 0.05,
+      "scale": 1
+     }
+    ],
+    [
+     22.9,
+     10,
+     {
+      "w": 1,
+      "read": 0.15,
+      "gap": 0.1,
+      "scale": 1
+     }
+    ],
+    [
+     26.993,
+     9,
+     {
+      "type": 6,
+      "read": 0.45,
+      "gap": 0.05,
+      "scale": 1
+     }
+    ],
+    [
+     27.443,
+     10,
+     {
+      "w": 1,
+      "read": 0.15,
+      "gap": 0.1,
+      "scale": 1
+     }
+    ],
+    [
+     31.535,
+     9,
+     {
+      "type": 6,
+      "read": 0.45,
+      "gap": 0.05,
+      "scale": 1
+     }
+    ],
+    [
+     31.985,
+     10,
+     {
+      "w": 1,
+      "read": 0.15,
+      "gap": 0.1,
+      "scale": 1
+     }
+    ]
+   ],
+   "end": 35.98,
+   "hold": 3.0,
+   "events": [
+    {
+     "t": 0.3,
+     "id": "mos-clean",
+     "a": "show",
+     "d": 0.5
+    },
+    {
+     "t": 2.0,
+     "id": "mos-noisy",
+     "a": "show",
+     "d": 0.5
+    },
+    {
+     "t": 3.8,
+     "id": "n2",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 3.8,
+     "id": "n2",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 4.2,
+     "id": "restore",
+     "a": "show",
+     "d": 0.5
+    },
+    {
+     "t": 4.8,
+     "id": "n3",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 4.8,
+     "id": "n3",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 5.2,
+     "id": "pred",
+     "a": "show",
+     "d": 0.5
+    },
+    {
+     "t": 7.0,
+     "id": "a3",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 7.0,
+     "id": "a3",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 7.4,
+     "id": "isp-top",
+     "a": "show",
+     "d": 0.5
+    },
+    {
+     "t": 7.45,
+     "id": "isp-top-fl",
+     "a": "pulse",
+     "d": 0.4
+    },
+    {
+     "t": 8.0,
+     "id": "a4",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 8.0,
+     "id": "a4",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 8.4,
+     "id": "out-top",
+     "a": "show",
+     "d": 0.5
+    },
+    {
+     "t": 9.0,
+     "id": "c1",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 9.0,
+     "id": "c1",
+     "a": "draw",
+     "d": 0.6
+    },
+    {
+     "t": 8.85,
+     "id": "isp-bot",
+     "a": "show",
+     "d": 0.45
+    },
+    {
+     "t": 9.75,
+     "id": "isp-bot-fl",
+     "a": "pulse",
+     "d": 0.4
+    },
+    {
+     "t": 10.3,
+     "id": "a7",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 10.3,
+     "id": "a7",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 10.7,
+     "id": "gt-out",
+     "a": "show",
+     "d": 0.5
+    },
+    {
+     "t": 11.2,
+     "id": "a8",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 11.2,
+     "id": "a8",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 11.2,
+     "id": "a9",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 11.2,
+     "id": "a9",
+     "a": "draw",
+     "d": 0.3
+    },
+    {
+     "t": 11.6,
+     "id": "loss",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 12.8,
+     "id": "grad",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 12.8,
+     "id": "grad",
+     "a": "draw",
+     "d": 1.5
+    },
+    {
+     "t": 13.1,
+     "id": "g-lab",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 13.4,
+     "id": "isp-top-fl",
+     "a": "pulse",
+     "d": 0.4
+    },
+    {
+     "t": 14.15,
+     "id": "fb3",
+     "a": "pulse",
+     "d": 0.28
+    },
+    {
+     "t": 14.22,
+     "id": "lb2",
+     "a": "pulse",
+     "d": 0.28
+    },
+    {
+     "t": 14.29,
+     "id": "fb2",
+     "a": "pulse",
+     "d": 0.28
+    },
+    {
+     "t": 14.36,
+     "id": "lb1",
+     "a": "pulse",
+     "d": 0.28
+    },
+    {
+     "t": 14.43,
+     "id": "fb1",
+     "a": "pulse",
+     "d": 0.28
+    },
+    {
+     "t": 14.5,
+     "id": "lb0",
+     "a": "pulse",
+     "d": 0.28
+    },
+    {
+     "t": 14.57,
+     "id": "fb0",
+     "a": "pulse",
+     "d": 0.28
+    },
+    {
+     "t": 14.7,
+     "id": "w12_0",
+     "a": "show",
+     "d": 0.35
+    },
+    {
+     "t": 14.75,
+     "id": "w8_0",
+     "a": "show",
+     "d": 0.35
+    },
+    {
+     "t": 14.75,
+     "id": "w9_0",
+     "a": "show",
+     "d": 0.35
+    },
+    {
+     "t": 14.75,
+     "id": "w10_0",
+     "a": "show",
+     "d": 0.35
+    },
+    {
+     "t": 16.4,
+     "id": "grad",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 16.4,
+     "id": "n2",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 16.4,
+     "id": "c1",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 16.4,
+     "id": "n3",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 16.4,
+     "id": "a3",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 16.4,
+     "id": "a4",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 16.4,
+     "id": "a7",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 16.4,
+     "id": "a8",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 16.4,
+     "id": "a9",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 16.4,
+     "id": "g-lab",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 16.9,
+     "id": "rep",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 16.9,
+     "id": "st1",
+     "a": "show",
+     "d": 0.4
+    },
+    {
+     "t": 16.9,
+     "id": "rot",
+     "a": "move",
+     "d": 5.45,
+     "to": [
+      0,
+      0
+     ],
+     "r": 360,
+     "e": "linear"
+    },
+    {
+     "t": 17.0,
+     "id": "n2",
+     "a": "draw",
+     "d": 0.32
+    },
+    {
+     "t": 17.0,
+     "id": "n2",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 17.2,
+     "id": "fa0",
+     "a": "pulse",
+     "d": 0.608
+    },
+    {
+     "t": 17.45,
+     "id": "le0",
+     "a": "pulse",
+     "d": 0.608
+    },
+    {
+     "t": 17.7,
+     "id": "fa1",
+     "a": "pulse",
+     "d": 0.608
+    },
+    {
+     "t": 17.95,
+     "id": "le1",
+     "a": "pulse",
+     "d": 0.608
+    },
+    {
+     "t": 18.2,
+     "id": "fa2",
+     "a": "pulse",
+     "d": 0.608
+    },
+    {
+     "t": 18.45,
+     "id": "le2",
+     "a": "pulse",
+     "d": 0.608
+    },
+    {
+     "t": 18.7,
+     "id": "fa3",
+     "a": "pulse",
+     "d": 0.608
+    },
+    {
+     "t": 18.8,
+     "id": "n3",
+     "a": "draw",
+     "d": 0.32
+    },
+    {
+     "t": 18.8,
+     "id": "n3",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 19.0,
+     "id": "c1",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 19.0,
+     "id": "c1",
+     "a": "draw",
+     "d": 0.72
+    },
+    {
+     "t": 19.3,
+     "id": "a3",
+     "a": "draw",
+     "d": 0.32
+    },
+    {
+     "t": 19.3,
+     "id": "a3",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 19.7,
+     "id": "isp-top-fl",
+     "a": "pulse",
+     "d": 0.64
+    },
+    {
+     "t": 19.9,
+     "id": "isp-bot-fl",
+     "a": "pulse",
+     "d": 0.64
+    },
+    {
+     "t": 20.0,
+     "id": "a4",
+     "a": "draw",
+     "d": 0.32
+    },
+    {
+     "t": 20.0,
+     "id": "a4",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 20.3,
+     "id": "a7",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 20.3,
+     "id": "a7",
+     "a": "draw",
+     "d": 0.32
+    },
+    {
+     "t": 20.5,
+     "id": "a8",
+     "a": "draw",
+     "d": 0.32
+    },
+    {
+     "t": 20.5,
+     "id": "a8",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 20.6,
+     "id": "a9",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 20.6,
+     "id": "a9",
+     "a": "draw",
+     "d": 0.32
+    },
+    {
+     "t": 20.8,
+     "id": "loss-fl",
+     "a": "pulse",
+     "d": 0.64
+    },
+    {
+     "t": 21.0,
+     "id": "grad",
+     "a": "draw",
+     "d": 0.85
+    },
+    {
+     "t": 21.0,
+     "id": "g-lab",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 21.0,
+     "id": "grad",
+     "a": "show",
+     "d": 0.01
+    },
+    {
+     "t": 21.35,
+     "id": "isp-top-fl",
+     "a": "pulse",
+     "d": 0.35
+    },
+    {
+     "t": 21.65,
+     "id": "fb3",
+     "a": "pulse",
+     "d": 0.28
+    },
+    {
+     "t": 21.72,
+     "id": "lb2",
+     "a": "pulse",
+     "d": 0.28
+    },
+    {
+     "t": 21.79,
+     "id": "fb2",
+     "a": "pulse",
+     "d": 0.28
+    },
+    {
+     "t": 21.85,
+     "id": "w11_0",
+     "a": "show",
+     "d": 0.35
+    },
+    {
+     "t": 21.86,
+     "id": "lb1",
+     "a": "pulse",
+     "d": 0.28
+    },
+    {
+     "t": 21.9,
+     "id": "w8_1",
+     "a": "show",
+     "d": 0.35
+    },
+    {
+     "t": 21.9,
+     "id": "w10_1",
+     "a": "show",
+     "d": 0.35
+    },
+    {
+     "t": 21.93,
+     "id": "fb1",
+     "a": "pulse",
+     "d": 0.28
+    },
+    {
+     "t": 21.95,
+     "id": "w3_0",
+     "a": "show",
+     "d": 0.35
+    },
+    {
+     "t": 22.0,
+     "id": "lb0",
+     "a": "pulse",
+     "d": 0.28
+    },
+    {
+     "t": 22.0,
+     "id": "w0_0",
+     "a": "show",
+     "d": 0.35
+    },
+    {
+     "t": 22.0,
+     "id": "w1_0",
+     "a": "show",
+     "d": 0.35
+    },
+    {
+     "t": 22.0,
+     "id": "w2_0",
+     "a": "show",
+     "d": 0.35
+    },
+    {
+     "t": 22.07,
+     "id": "fb0",
+     "a": "pulse",
+     "d": 0.28
+    },
+    {
+     "t": 23.0,
+     "id": "grad",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 23.0,
+     "id": "n2",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 23.0,
+     "id": "c1",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 23.0,
+     "id": "n3",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 23.0,
+     "id": "a3",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 23.0,
+     "id": "a4",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 23.0,
+     "id": "a7",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 23.0,
+     "id": "a8",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 23.0,
+     "id": "a9",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 23.0,
+     "id": "g-lab",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 23.0,
+     "id": "st1",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 23.0,
+     "id": "st2",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 23.35,
+     "id": "rot",
+     "a": "move",
+     "d": 3.543,
+     "to": [
+      0,
+      0
+     ],
+     "r": 360,
+     "e": "linear"
+    },
+    {
+     "t": 23.415,
+     "id": "n2",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 23.415,
+     "id": "n2",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 23.545,
+     "id": "fa0",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 23.708,
+     "id": "le0",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 23.87,
+     "id": "fa1",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 24.033,
+     "id": "le1",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 24.195,
+     "id": "fa2",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 24.358,
+     "id": "le2",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 24.52,
+     "id": "fa3",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 24.585,
+     "id": "n3",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 24.585,
+     "id": "n3",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 24.715,
+     "id": "c1",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 24.715,
+     "id": "c1",
+     "a": "draw",
+     "d": 0.468
+    },
+    {
+     "t": 24.91,
+     "id": "a3",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 24.91,
+     "id": "a3",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 25.17,
+     "id": "isp-top-fl",
+     "a": "pulse",
+     "d": 0.416
+    },
+    {
+     "t": 25.3,
+     "id": "isp-bot-fl",
+     "a": "pulse",
+     "d": 0.416
+    },
+    {
+     "t": 25.365,
+     "id": "a4",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 25.365,
+     "id": "a4",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 25.56,
+     "id": "a7",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 25.56,
+     "id": "a7",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 25.69,
+     "id": "a8",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 25.69,
+     "id": "a8",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 25.755,
+     "id": "a9",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 25.755,
+     "id": "a9",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 25.885,
+     "id": "loss-fl",
+     "a": "pulse",
+     "d": 0.416
+    },
+    {
+     "t": 26.015,
+     "id": "grad",
+     "a": "draw",
+     "d": 0.552
+    },
+    {
+     "t": 26.015,
+     "id": "g-lab",
+     "a": "show",
+     "d": 0.195
+    },
+    {
+     "t": 26.015,
+     "id": "grad",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 26.242,
+     "id": "isp-top-fl",
+     "a": "pulse",
+     "d": 0.227
+    },
+    {
+     "t": 26.438,
+     "id": "fb3",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 26.483,
+     "id": "lb2",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 26.529,
+     "id": "fb2",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 26.568,
+     "id": "w11_1",
+     "a": "show",
+     "d": 0.227
+    },
+    {
+     "t": 26.568,
+     "id": "w13_0",
+     "a": "show",
+     "d": 0.227
+    },
+    {
+     "t": 26.574,
+     "id": "lb1",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 26.6,
+     "id": "w8_2",
+     "a": "show",
+     "d": 0.227
+    },
+    {
+     "t": 26.6,
+     "id": "w9_0",
+     "a": "exit",
+     "d": 0.227
+    },
+    {
+     "t": 26.62,
+     "id": "fb1",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 26.633,
+     "id": "w6_0",
+     "a": "show",
+     "d": 0.227
+    },
+    {
+     "t": 26.665,
+     "id": "lb0",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 26.665,
+     "id": "w0_1",
+     "a": "show",
+     "d": 0.227
+    },
+    {
+     "t": 26.665,
+     "id": "w1_1",
+     "a": "show",
+     "d": 0.227
+    },
+    {
+     "t": 26.711,
+     "id": "fb0",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 24.78,
+     "id": "im-p2",
+     "a": "show",
+     "d": 0.227
+    },
+    {
+     "t": 25.625,
+     "id": "im-o2",
+     "a": "show",
+     "d": 0.227
+    },
+    {
+     "t": 27.543,
+     "id": "grad",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 27.543,
+     "id": "n2",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 27.543,
+     "id": "c1",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 27.543,
+     "id": "n3",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 27.543,
+     "id": "a3",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 27.543,
+     "id": "a4",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 27.543,
+     "id": "a7",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 27.543,
+     "id": "a8",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 27.543,
+     "id": "a9",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 27.543,
+     "id": "g-lab",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 27.543,
+     "id": "st2",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 27.543,
+     "id": "st3",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 27.892500000000002,
+     "id": "rot",
+     "a": "move",
+     "d": 3.542,
+     "to": [
+      0,
+      0
+     ],
+     "r": 360,
+     "e": "linear"
+    },
+    {
+     "t": 27.957,
+     "id": "n2",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 27.957,
+     "id": "n2",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 28.088,
+     "id": "fa0",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 28.25,
+     "id": "le0",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 28.413,
+     "id": "fa1",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 28.575,
+     "id": "le1",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 28.738,
+     "id": "fa2",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 28.9,
+     "id": "le2",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 29.063,
+     "id": "fa3",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 29.128,
+     "id": "n3",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 29.128,
+     "id": "n3",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 29.258,
+     "id": "c1",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 29.258,
+     "id": "c1",
+     "a": "draw",
+     "d": 0.468
+    },
+    {
+     "t": 29.453,
+     "id": "a3",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 29.453,
+     "id": "a3",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 29.713,
+     "id": "isp-top-fl",
+     "a": "pulse",
+     "d": 0.416
+    },
+    {
+     "t": 29.843,
+     "id": "isp-bot-fl",
+     "a": "pulse",
+     "d": 0.416
+    },
+    {
+     "t": 29.907,
+     "id": "a4",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 29.907,
+     "id": "a4",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 30.103,
+     "id": "a7",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 30.103,
+     "id": "a7",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 30.233,
+     "id": "a8",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 30.233,
+     "id": "a8",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 30.298,
+     "id": "a9",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 30.298,
+     "id": "a9",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 30.428,
+     "id": "loss-fl",
+     "a": "pulse",
+     "d": 0.416
+    },
+    {
+     "t": 30.558,
+     "id": "grad",
+     "a": "draw",
+     "d": 0.552
+    },
+    {
+     "t": 30.558,
+     "id": "g-lab",
+     "a": "show",
+     "d": 0.195
+    },
+    {
+     "t": 30.558,
+     "id": "grad",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 30.785,
+     "id": "isp-top-fl",
+     "a": "pulse",
+     "d": 0.227
+    },
+    {
+     "t": 30.98,
+     "id": "fb3",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 31.026,
+     "id": "lb2",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 31.071,
+     "id": "fb2",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 31.117,
+     "id": "lb1",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 31.142,
+     "id": "w8_2",
+     "a": "exit",
+     "d": 0.227
+    },
+    {
+     "t": 31.162,
+     "id": "fb1",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 31.175,
+     "id": "w6_1",
+     "a": "show",
+     "d": 0.227
+    },
+    {
+     "t": 31.207,
+     "id": "lb0",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 31.207,
+     "id": "w0_2",
+     "a": "show",
+     "d": 0.227
+    },
+    {
+     "t": 31.253,
+     "id": "fb0",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 29.323,
+     "id": "im-p3",
+     "a": "show",
+     "d": 0.227
+    },
+    {
+     "t": 30.168,
+     "id": "im-o3",
+     "a": "show",
+     "d": 0.227
+    },
+    {
+     "t": 32.085,
+     "id": "grad",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 32.085,
+     "id": "n2",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 32.085,
+     "id": "c1",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 32.085,
+     "id": "n3",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 32.085,
+     "id": "a3",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 32.085,
+     "id": "a4",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 32.085,
+     "id": "a7",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 32.085,
+     "id": "a8",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 32.085,
+     "id": "a9",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 32.085,
+     "id": "g-lab",
+     "a": "exit",
+     "d": 0.25
+    },
+    {
+     "t": 32.085,
+     "id": "st3",
+     "a": "exit",
+     "d": 0.3
+    },
+    {
+     "t": 32.085,
+     "id": "st4",
+     "a": "show",
+     "d": 0.3
+    },
+    {
+     "t": 32.435,
+     "id": "rot",
+     "a": "move",
+     "d": 3.543,
+     "to": [
+      0,
+      0
+     ],
+     "r": 360,
+     "e": "linear"
+    },
+    {
+     "t": 32.5,
+     "id": "n2",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 32.5,
+     "id": "n2",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 32.63,
+     "id": "fa0",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 32.793,
+     "id": "le0",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 32.955,
+     "id": "fa1",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 33.117,
+     "id": "le1",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 33.28,
+     "id": "fa2",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 33.443,
+     "id": "le2",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 33.605,
+     "id": "fa3",
+     "a": "pulse",
+     "d": 0.395
+    },
+    {
+     "t": 33.67,
+     "id": "n3",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 33.67,
+     "id": "n3",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 33.8,
+     "id": "c1",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 33.8,
+     "id": "c1",
+     "a": "draw",
+     "d": 0.468
+    },
+    {
+     "t": 33.995,
+     "id": "a3",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 33.995,
+     "id": "a3",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 34.255,
+     "id": "isp-top-fl",
+     "a": "pulse",
+     "d": 0.416
+    },
+    {
+     "t": 34.385,
+     "id": "isp-bot-fl",
+     "a": "pulse",
+     "d": 0.416
+    },
+    {
+     "t": 34.45,
+     "id": "a4",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 34.45,
+     "id": "a4",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 34.645,
+     "id": "a7",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 34.645,
+     "id": "a7",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 34.775,
+     "id": "a8",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 34.775,
+     "id": "a8",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 34.84,
+     "id": "a9",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 34.84,
+     "id": "a9",
+     "a": "draw",
+     "d": 0.208
+    },
+    {
+     "t": 34.97,
+     "id": "loss-fl",
+     "a": "pulse",
+     "d": 0.416
+    },
+    {
+     "t": 35.1,
+     "id": "grad",
+     "a": "draw",
+     "d": 0.552
+    },
+    {
+     "t": 35.1,
+     "id": "g-lab",
+     "a": "show",
+     "d": 0.195
+    },
+    {
+     "t": 35.1,
+     "id": "grad",
+     "a": "show",
+     "d": 0.007
+    },
+    {
+     "t": 35.328,
+     "id": "isp-top-fl",
+     "a": "pulse",
+     "d": 0.227
+    },
+    {
+     "t": 35.523,
+     "id": "fb3",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 35.568,
+     "id": "lb2",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 35.614,
+     "id": "fb2",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 35.659,
+     "id": "lb1",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 35.685,
+     "id": "w7_0",
+     "a": "show",
+     "d": 0.227
+    },
+    {
+     "t": 35.705,
+     "id": "fb1",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 35.718,
+     "id": "w3_1",
+     "a": "show",
+     "d": 0.227
+    },
+    {
+     "t": 35.75,
+     "id": "lb0",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 35.75,
+     "id": "w0_2",
+     "a": "exit",
+     "d": 0.227
+    },
+    {
+     "t": 35.796,
+     "id": "fb0",
+     "a": "pulse",
+     "d": 0.182
+    },
+    {
+     "t": 33.865,
+     "id": "im-p4",
+     "a": "show",
+     "d": 0.227
+    },
+    {
+     "t": 34.71,
+     "id": "im-o4",
+     "a": "show",
+     "d": 0.227
+    }
+   ],
+   "images": {
+    "im-noisy": "assets/library/r18_train_noisy.png",
+    "im-gt-raw": "assets/library/r18_train_gt_raw.png",
+    "im-gt": "assets/library/r18_train_gt.jpg",
+    "im-p1": "assets/library/r18_train_p1.png",
+    "im-o1": "assets/library/r18_train_o1.jpg",
+    "im-p2": "assets/library/r18_train_p2.png",
+    "im-o2": "assets/library/r18_train_o2.jpg",
+    "im-p3": "assets/library/r18_train_p3.png",
+    "im-o3": "assets/library/r18_train_o3.jpg",
+    "im-p4": "assets/library/r18_train_p4.png",
+    "im-o4": "assets/library/r18_train_o4.jpg"
+   }
+  }
+ ]
+}

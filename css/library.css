@@ -1,0 +1,333 @@
+/* The figure labels use STIX Two Text. Bundled so Android and Windows (no Times or STIX) draw the same widths as the paper. SIL Open Font License 1.1. */
+@font-face { font-family: "STIX Two Text"; font-weight: 400 700; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/stix-two-text-var-latin.woff2") format("woff2"); }
+/* Library card: one fixed-size card, eight examples. Left column: code over its transport bar. Right column: the SVG over the caption.
+   The green is the code's run progress and nothing else; vermilion stays MOD-ISP's. */
+
+/* get it: two equal cards above the code card */
+.lib-get { margin-top: var(--s-5); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+.lib-get__item {
+  display: flex; align-items: center; gap: var(--s-4); min-width: 0; min-height: 88px; padding: 16px 20px;
+  background: var(--surface-0); border: var(--bw) solid var(--hairline-strong); border-radius: var(--r-2); color: var(--ink-1); text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-std), border-color var(--dur-fast) var(--ease-std);
+}
+.lib-get__logo { width: 36px; height: 36px; flex: none; color: var(--ink-1); }
+.lib-get__logo--py { width: 36px; height: 36px; }
+.lib-get__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 auto; }
+.lib-get__label { font-size: var(--t-small); line-height: 1.2; font-weight: 500; letter-spacing: .02em; color: var(--ink-3); }
+.lib-get__cmd { font: 500 clamp(1.0625rem, 1.5vw + .5rem, 1.375rem)/1.25 var(--font-mono); color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lib-get__d { color: var(--ink-4); }
+.lib-get__slot { flex: none; display: inline-flex; }
+.lib-get__go { width: 22px; height: 22px; flex: none; color: var(--ink-3); transition: transform var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std); }
+a.lib-get__item:focus-visible { outline: var(--bw-sel) solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) {
+  a.lib-get__item:hover { background: var(--surface-1); border-color: var(--ink-1); }
+  a.lib-get__item:hover .lib-get__go { color: var(--ink-1); transform: translate(2px, -2px); }
+}
+.lib-get .lib-copy { width: auto; min-width: 40px; height: 40px; padding: 0 10px; gap: 6px; grid-auto-flow: column; border: var(--bw) solid var(--hairline-strong); font: 500 var(--t-small)/1 var(--font-text); }
+.lib-get .lib-copy svg { width: 18px; height: 18px; }
+.lib-copy__t { min-width: 3.4em; text-align: left; }
+@media (max-width: 899px) {
+  .lib-get { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+}
+@media (max-width: 639px) {
+  .lib-get__item { min-height: 76px; padding: 12px 16px; gap: var(--s-3); }
+  .lib-get__logo { width: 30px; height: 30px; }
+  .lib-get__cmd { font-size: 1rem; }
+  .lib-get .lib-copy { padding: 0; width: 40px; }
+  .lib-copy__t { display: none; }
+}
+.lib__note { max-width: var(--w-read); margin-top: var(--s-6); }
+.lib__nojs { padding: var(--s-4); }
+
+.lib-card {
+  --lib-seg: 112px;
+  --lib-run: var(--lib-run-c);                         /* rail, finished-line ticks, "auto-play on" dot */
+  --lib-run-tint: var(--lib-run-tint-c);     /* the line being run */
+  --lib-row: 32px; --lib-lh: 20px;
+  margin-top: var(--s-5); display: grid; height: 616px; min-width: 0; overflow: clip; overflow-clip-margin: 6px;
+  grid-template-columns: 518px minmax(0, 1fr); grid-template-rows: 108px minmax(0, 1fr) 52px;
+  grid-template-areas: "head head" "code vis" "tr vis";
+  /* part of the page, not a boxed widget: page ground, no outline or rounding, one hairline above and below */
+  --surface-0: var(--paper); background: var(--paper); border: 0; border-block: var(--bw) solid var(--hairline); border-radius: 0;
+}
+
+/* header: the example switch, welded to the left edge */
+.lib-head { grid-area: head; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: 0; border-bottom: var(--bw) solid var(--hairline); min-width: 0; }
+/* eight descriptive titles: a 4 x 2 grid of equal cells, titles wrap to balanced lines */
+.lib-head .switch { --cols: 4; --rows: 2; --pad: 3px; flex: 1 1 auto; min-width: 0; grid-auto-rows: 1fr; border-radius: var(--r-2); }
+.lib-head .switch__thumb { border-radius: calc(var(--r-2) - 2px); }
+.lib-head .switch__tab {
+  display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 4px 12px; border-radius: calc(var(--r-2) - 2px);
+  font-size: 14px; line-height: 1.25; text-wrap: balance; white-space: normal; overflow-wrap: anywhere;
+}
+.lib-head .switch__tab:focus-visible { outline-offset: -2px; }
+.switch__prog {
+  position: absolute; left: 12px; right: 12px; bottom: 3px; height: 2px; border-radius: 1px; background: var(--ink-1);
+  transform-origin: 0 50%; transform: scaleX(var(--prog, 0)); opacity: 0; transition: opacity var(--dur-fast) var(--ease-std);
+}
+.lib-card.is-auto .switch__prog { opacity: 1; }
+
+.lib-copy {
+  position: relative; display: grid; place-items: center; flex: none; width: 28px; height: 28px; background: none; border: 0; border-radius: var(--r-1); color: var(--ink-3);
+  transition: color var(--dur-fast) var(--ease-std), background-color var(--dur-fast) var(--ease-std);
+}
+.lib-copy::after { content: ""; position: absolute; inset: -8px; }
+.lib-copy svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.lib-copy.is-done { color: var(--ok); }
+.lib-copy:focus-visible, .lib-btn:focus-visible { outline: var(--bw-sel) solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) { .lib-copy:hover { color: var(--ink-1); background: var(--surface-2); } .lib-copy.is-done:hover { color: var(--ok); } }
+
+/* code: a gray panel, the rail on its left edge */
+.lib-codewrap { grid-area: code; position: relative; min-width: 0; min-height: 0; background: var(--surface-1); border-right: var(--bw) solid var(--hairline); }
+.lib-code { height: 100%; overflow: auto; padding: 24px 16px 24px 24px; transition: opacity 120ms var(--ease-std); }
+.lib-code:focus-visible { outline: var(--bw-sel) solid var(--focus); outline-offset: -2px; }
+/* long lines soft-wrap inside the panel (no sideways scroll); a wrapped line stays one numbered line, its later rows hang 4ch */
+.lib-code__in { position: relative; font: 400 13px/var(--lib-lh) var(--font-mono); font-feature-settings: "zero" 1; white-space: pre-wrap; overflow-wrap: break-word; tab-size: 4; color: var(--ink-1); min-width: 0; }
+
+.lib-rail { position: absolute; left: 0; width: 4px; top: 0; height: 0; background: var(--surface-2); pointer-events: none; }
+.lib-rail__f { position: absolute; left: 0; top: 0; width: 100%; height: 0; background: var(--lib-run); border-radius: 0 0 2px 0; }
+.lib-rail__f.is-glide { transition: height 460ms var(--ease-out); }
+
+.ln { position: relative; display: flex; align-items: flex-start; min-height: var(--lib-row); cursor: pointer; }
+.ln--blank { cursor: default; }
+.ln__no { position: relative; flex: none; width: 44px; height: var(--lib-row); display: flex; align-items: center; font: 400 12px/1 var(--font-mono); color: var(--ink-4); transition: color 240ms var(--ease-std); }
+.ln__no::after { content: ""; position: absolute; inset: 0 0 0 -24px; }
+.ln__n { flex: none; width: 24px; }
+/* finished lines keep their number; a small tick appears in its own column to the right of it */
+.ln__ck { flex: none; width: 14px; height: 14px; fill: none; stroke: var(--lib-run); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.7); transition: opacity 240ms var(--ease-std), transform 240ms var(--ease-out); }
+.ln.is-done .ln__ck { opacity: 1; transform: none; }
+.ln.is-cur .ln__n { color: var(--ink-1); font-weight: 500; }
+/* a line's text is drawn twice: dim underneath (upcoming, readable), full on top and wiped in left to right as the line runs */
+.ln__t { position: relative; display: block; flex: 1 1 auto; min-width: 0; --lib-pad: calc((var(--lib-row) - var(--lib-lh)) / 2); padding: var(--lib-pad) 0 var(--lib-pad) 4ch; text-indent: -4ch; }
+.ln__b { color: var(--ink-1); opacity: .5; transition: opacity 240ms var(--ease-std); }
+.ln__h { position: absolute; left: 0; right: 0; top: 0; padding: inherit; white-space: pre-wrap; clip-path: inset(0 100% 0 0); }
+.ln.is-done .ln__b { opacity: 0; }
+.ln--blank .ln__b { opacity: .6; }
+.ln.is-cur .ln__b { opacity: .5; }
+.ln.is-cur.is-done .ln__b { opacity: 0; }
+.ln__t .k { font-weight: 500; }
+.ln__t .m { color: var(--ours-ink); font-weight: 500; }
+/* literals get one muted amber (not green, which is the run progress); called names are
+   a touch heavier; keyword-argument names step back so the values read first */
+.lib-card { --lib-syn-lit: #8A5A14; }
+:root[data-theme="dark"] .lib-card { --lib-syn-lit: #D9A866; }
+.ln__t .s, .ln__t .n { color: var(--lib-syn-lit); }
+.ln__t .fn { font-weight: 500; }
+.ln__t .kw { color: var(--ink-3); }
+.ln__t .c { color: var(--ink-3); }
+@media (hover: hover) {
+  .ln:not(.ln--blank):not(.is-cur):hover::before { content: ""; position: absolute; left: -20px; right: -16px; top: 0; bottom: 0; background: rgb(var(--ink-rgb) / .035); pointer-events: none; }
+  .ln:not(.ln--blank):not(.is-cur):hover .ln__n { color: var(--ink-1); }
+  .ln:not(.ln--blank):not(.is-cur):hover .ln__b { opacity: .8; }
+}
+/* the running line's tint slides from line to line */
+.lib-hl { position: absolute; left: -20px; right: -16px; top: 0; height: var(--lib-row); background: var(--lib-run-tint); opacity: 0; pointer-events: none;
+  transition: transform 520ms var(--ease-out), height 520ms var(--ease-out), opacity 160ms var(--ease-std); }
+.lib-hl.is-snap { transition: none; }
+.lib-caret { position: absolute; left: 0; top: 0; width: 2px; height: 16px; background: var(--ink-1); opacity: 0; pointer-events: none; }
+.lib-caret.is-park { animation: lib-blink 1.06s steps(1) infinite; }
+@keyframes lib-blink { 50% { opacity: 0 !important; } }
+
+/* transport, bottom-left under the code: restart, back, play/pause, forward */
+.lib-tr { grid-area: tr; container-type: inline-size; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; min-width: 0; background: var(--surface-1); border-top: var(--bw) solid var(--hairline); border-right: var(--bw) solid var(--hairline); }
+.lib-btns { display: flex; align-items: center; gap: 2px; flex: none; }
+.lib-btn {
+  position: relative; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; background: none; border: 0; border-radius: var(--r-1); color: var(--ink-2); cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-std), background-color var(--dur-fast) var(--ease-std);
+}
+.lib-btn::after { content: ""; position: absolute; inset: -6px -1px; }
+.lib-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.lib-btn .g-fill { fill: currentColor; stroke-width: 1.8; }
+/* speed: secondary to the transport. A divider, then one pill (gauge, value, chevron) that opens a slider popover upward */
+.lib-spd { position: relative; display: flex; align-items: center; flex: none; padding-left: 12px; margin-left: 2px; }
+.lib-spd::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 1px; background: var(--hairline-strong); }
+.lib-spdbtn { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 9px 0 8px; background: none; border: var(--bw) solid var(--hairline-strong); border-radius: var(--r-pill); color: var(--ink-2); cursor: pointer; font: 500 13px/16px var(--font-mono); font-variant-numeric: tabular-nums; transition: color var(--dur-fast) var(--ease-std), background-color var(--dur-fast) var(--ease-std); }
+.lib-spdbtn svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.lib-spdbtn__v { text-align: left; }
+.lib-spd.is-open .lib-spdbtn { color: var(--ink-1); background: var(--surface-2); }
+.lib-spdbtn:focus-visible { outline: var(--bw-sel) solid var(--focus); outline-offset: 2px; }
+/* the slider popover opens upward (the bar sits at the bottom of the card). The track is exponential, see js: 0.25x .. 8x, 1x marked */
+.lib-spdpop { position: absolute; z-index: 5; left: 4px; bottom: calc(100% + 8px); width: 264px; padding: 10px 16px 8px; background: var(--surface-0); border: var(--bw) solid var(--hairline-strong); border-radius: var(--r-2); box-shadow: 0 8px 24px rgb(var(--shadow0-rgb) / .12); }
+.lib-spdpop[hidden] { display: none; }
+.lib-spdtrack { --th: 18px; position: relative; }
+.lib-spdrng { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 32px; margin: 0; padding: 0; background: none; cursor: pointer; touch-action: pan-y; }
+.lib-spdrng::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--ink-2) calc(var(--th) / 2 + (100% - var(--th)) * var(--u, .4)), var(--hairline-strong) 0); }
+.lib-spdrng::-moz-range-track { height: 4px; border-radius: 2px; background: var(--hairline-strong); }
+.lib-spdrng::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--ink-2); }
+.lib-spdrng::-webkit-slider-thumb { -webkit-appearance: none; width: var(--th); height: var(--th); margin-top: -7px; border-radius: 50%; background: var(--ink-1); border: 3px solid var(--surface-0); box-sizing: border-box; box-shadow: 0 0 0 1px var(--ink-1), 0 1px 3px rgb(var(--shadow0-rgb) / .25); transition: transform var(--dur-fast) var(--ease-std); }
+.lib-spdrng::-moz-range-thumb { width: var(--th); height: var(--th); border-radius: 50%; background: var(--ink-1); border: 3px solid var(--surface-0); box-sizing: border-box; box-shadow: 0 0 0 1px var(--ink-1); }
+.lib-spdrng:active::-webkit-slider-thumb { transform: scale(1.12); }
+.lib-spdrng:focus { outline: none; }
+.lib-spdrng:focus-visible::-webkit-slider-thumb { outline: var(--bw-sel) solid var(--focus); outline-offset: 2px; }
+.lib-spdrng:focus-visible::-moz-range-thumb { outline: var(--bw-sel) solid var(--focus); outline-offset: 2px; }
+.lib-spdscale { position: relative; height: 30px; margin-top: -4px; }
+.lib-spdtick { position: absolute; top: 0; left: calc(var(--th) / 2 + (100% - var(--th)) * var(--u)); transform: translateX(-50%); padding-top: 8px; font: 500 12px/14px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-3); white-space: nowrap; }
+.lib-spdtick::before { content: ""; position: absolute; top: 0; left: 50%; width: 1px; height: 5px; background: var(--hairline-strong); }
+.lib-spdtick.is-one { color: var(--ink-1); }
+.lib-spdtick.is-one::before { height: 7px; width: 2px; margin-left: -1px; background: var(--ink-2); }
+@media (pointer: coarse) { .lib-spdtrack { --th: 22px; } .lib-spdrng { height: 44px; } .lib-spdrng::-webkit-slider-thumb { margin-top: -9px; } .lib-spdbtn { min-height: 36px; } }
+@media (hover: hover) { .lib-spdbtn:hover { color: var(--ink-1); background: var(--surface-2); } }
+.lib-btn--play svg { fill: currentColor; stroke-width: 1.2; width: 20px; height: 20px; }
+.lib-btn--play { width: 36px; height: 36px; margin: 0 2px; border-radius: var(--r-pill); background: var(--ink-1); color: var(--surface-0); }
+.lib-btn--play::after { inset: -4px -3px; }
+.lib-btn--play .g-replay { width: 18px; height: 18px; fill: none; stroke-width: 1.8; }
+.lib-btn--play .g-replay .g-head { fill: currentColor; stroke: currentColor; stroke-width: 1; }
+.lib-btn:active svg { transform: translateY(1px); }
+.lib-btn:disabled { color: var(--ink-4); opacity: .55; cursor: default; }
+@media (hover: hover) {
+  .lib-btn:not(:disabled):hover { color: var(--ink-1); background: var(--surface-2); }
+  .lib-btn--play:not(:disabled):hover { background: var(--ink-2); color: var(--surface-0); }
+}
+.lib-stepno { flex: none; box-sizing: content-box; width: 13ch; margin-right: 4px; overflow: hidden; font: 400 13px/16px var(--font-mono); color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lib-stepno b { color: var(--ink-1); font-weight: 500; }
+.lib-stepno__m { color: var(--ink-4); margin-left: 4px; }
+.lib-status { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; flex: none; font-size: var(--t-small); line-height: var(--lh-small); color: var(--ink-3); white-space: nowrap; }
+.lib-status[hidden] { display: none; }
+.lib-status::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--ink-4); }
+.lib-status[data-s="on"]::before { background: var(--lib-run); border-color: var(--lib-run); }
+.lib-card.is-playing .lib-status[data-s="on"]::before { animation: lib-dot 1.8s var(--ease-inout) infinite; }
+@keyframes lib-dot { 50% { opacity: .35; } }
+.lib-tr .lib-copy { width: 32px; height: 32px; margin-left: auto; }
+/* narrow code panel: the status keeps its dot and drops its words */
+@container (max-width: 440px) { .lib-status { font-size: 0; gap: 0; } }
+
+.lib-vis { grid-area: vis; position: relative; display: flex; flex-direction: column; border-left: 0; background: var(--surface-0); min-width: 0; min-height: 0; overflow: hidden; transition: opacity 120ms var(--ease-std); }
+.lib-fig { flex: 1 1 0; min-height: 0; display: grid; place-items: center; padding: 8px 16px 0; }
+.lib-vis svg { display: block; width: 100%; height: 100%; max-width: 640px; }
+.lib-vis svg text { user-select: none; -webkit-user-select: none; }
+/* gradient path in Train: dashes keep flowing along the path, which runs backwards through the network */
+.lib-vis .flow { animation: lib-flow 700ms linear infinite; }
+/* ---- library figures: one look for all eight SVGs, after the paper's figures (serif labels, #A7C4FF MOD-ISP with
+   navy ink, black straight arrows with a small filled head, navy-black image frames, red dashed remove / green insert).
+   Every SVG has class="f-fig" on its root and uses only these classes; colours come from the --fig-* tokens. */
+.lib-vis .f-fig { font-family: "STIX Two Text", "Times New Roman", Times, "Liberation Serif", "Noto Serif", "DejaVu Serif", serif; font-size: 18px; }
+.lib-vis .f-fig .f-t { font-size: 18px; fill: var(--fig-ink, #111317); }
+.lib-vis .f-fig .f-tb { font-size: 18px; font-weight: 700; fill: var(--fig-ink, #111317); }
+.lib-vis .f-fig .f-th { font-size: 24px; font-weight: 700; fill: var(--fig-ink, #111317); }
+.lib-vis .f-fig .f-sm { font-size: 14px; fill: var(--fig-muted, #5A6275); }
+.lib-vis .f-fig .f-muted { font-size: 18px; fill: var(--fig-muted, #5A6275); }
+.lib-vis .f-fig .f-mono { font-family: var(--font-mono); font-size: 15px; fill: var(--fig-ink, #111317); }
+.lib-vis .f-fig .f-onimg { font-size: 18px; fill: #fff; }
+.lib-vis .f-fig .f-band { fill: var(--fig-band, rgba(0, 0, 0, .45)); }
+.lib-vis .f-fig .f-block { fill: var(--fig-block-fill, #fff); stroke: var(--fig-frame, #1B2238); stroke-width: 2; }
+.lib-vis .f-fig .f-modisp { fill: var(--fig-modisp-fill, #A7C4FF); stroke: var(--fig-modisp-stroke, #1D3A8A); stroke-width: 2.5; }
+.lib-vis .f-fig .f-modisp-t { font-size: 24px; font-weight: 700; fill: var(--fig-modisp-ink, #1D3A8A); }
+.lib-vis .f-fig .f-modisp-flash { fill: none; stroke: var(--fig-modisp-stroke, #1D3A8A); stroke-width: 4; }
+.lib-vis .f-fig .f-cont { fill: var(--fig-container-fill, #A7C4FF); stroke: var(--fig-modisp-stroke, #1D3A8A); stroke-width: 2.5; }
+.lib-vis .f-fig .f-tab { fill: var(--fig-modisp-stroke, #1D3A8A); }
+.lib-vis .f-fig .f-tab-t { font-size: 18px; font-weight: 700; fill: #fff; }
+.lib-vis .f-fig .f-badge { fill: var(--fig-badge, #1D3A8A); }
+.lib-vis .f-fig .f-badge-t { font-size: 18px; font-weight: 700; fill: #fff; text-anchor: middle; }
+.lib-vis .f-fig .f-stage { fill: var(--fig-stage-fill, #EAF1FF); stroke: var(--fig-modisp-stroke, #1D3A8A); stroke-width: 2; }
+.lib-vis .f-fig .f-chip { fill: var(--fig-block-fill, #fff); stroke: var(--fig-modisp-stroke, #1D3A8A); stroke-width: 2; }
+.lib-vis .f-fig .f-dash { fill: var(--fig-stage-fill, #EAF1FF); stroke: var(--fig-modisp-stroke, #1D3A8A); stroke-width: 2; stroke-dasharray: 6 4; }
+.lib-vis .f-fig .f-arrow { fill: none; stroke: var(--fig-ink, #111317); stroke-width: 2.5; stroke-linecap: butt; stroke-linejoin: round; }
+.lib-vis .f-fig .f-head { fill: var(--fig-ink, #111317); }
+.lib-vis .f-fig .f-frame { fill: none; stroke: var(--fig-frame, #1B2238); stroke-width: 2; }
+.lib-vis .f-fig .f-frame-hi { fill: none; stroke: var(--fig-modisp-stroke, #1D3A8A); stroke-width: 3; }
+.lib-vis .f-fig .f-win { fill: none; stroke: #fff; stroke-width: 2.5; }
+.lib-vis .f-fig .f-rem { fill: var(--fig-rem-tint, #FDECEA); stroke: var(--fig-rem, #D9342B); stroke-width: 2; stroke-dasharray: 6 4; }
+.lib-vis .f-fig .f-rem-badge { fill: var(--fig-rem, #D9342B); }
+.lib-vis .f-fig .f-rem-t { font-weight: 700; fill: var(--fig-rem, #D9342B); }
+.lib-vis .f-fig .f-rem-mark { fill: var(--fig-rem, #D9342B); }
+.lib-vis .f-fig .f-arrow-rem { fill: none; stroke: var(--fig-rem, #D9342B); stroke-width: 2.5; stroke-linejoin: round; }
+.lib-vis .f-fig .f-head-rem { fill: var(--fig-rem, #D9342B); }
+.lib-vis .f-fig .f-ins { fill: var(--fig-ins-tint, #E6F4EA); stroke: var(--fig-ins, #1E8A4C); stroke-width: 2; }
+.lib-vis .f-fig .f-ins-badge { fill: var(--fig-ins, #1E8A4C); }
+.lib-vis .f-fig .f-ins-t { font-weight: 700; fill: var(--fig-ins, #1E8A4C); }
+.lib-vis .f-fig .f-ins-mark { fill: var(--fig-ins, #1E8A4C); }
+.lib-vis .f-fig .f-arrow-ins { fill: none; stroke: var(--fig-ins, #1E8A4C); stroke-width: 2.5; stroke-linejoin: round; }
+.lib-vis .f-fig .f-head-ins { fill: var(--fig-ins, #1E8A4C); }
+.lib-vis .f-fig .f-mark-glyph { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; }
+.lib-vis .f-fig .f-strike { stroke: var(--fig-rem, #D9342B); stroke-width: 2; fill: none; }
+.lib-vis .f-fig .f-train { fill: var(--fig-rem-tint, #FDECEA); stroke: var(--fig-rem, #D9342B); stroke-width: 2.5; }
+.lib-vis .f-fig .f-net { fill: var(--fig-block-fill, #fff); stroke: var(--fig-rem, #D9342B); stroke-width: 2.5; }
+.lib-vis .f-fig .f-nlink { fill: none; stroke: var(--fig-muted, #5A6275); stroke-width: .7; opacity: .45; }
+.lib-vis .f-fig .f-neuron { stroke: var(--fig-frame, #1B2238); stroke-width: 1; }
+.lib-vis .f-fig .f-loss {fill: var(--fig-loss-tint, #FBE4EC); stroke: var(--fig-loss, #C2335C); stroke-width: 2.5; }
+.lib-vis .f-fig .f-panel { fill: var(--fig-stage-fill, #EAF1FF); stroke: var(--fig-modisp-stroke, #1D3A8A); stroke-width: 2; }
+.lib-vis .f-fig .f-dng-page { fill: var(--fig-block-fill, #fff); stroke: var(--fig-frame, #1B2238); stroke-width: 1.5; }
+.lib-vis .f-fig .f-dng-fold { fill: none; stroke: var(--fig-frame, #1B2238); stroke-width: 1.5; }
+.lib-vis .f-fig .f-dng-tag { fill: var(--fig-modisp-stroke, #1D3A8A); }
+.lib-vis .f-fig .f-dng-t { font-size: 14px; font-weight: 700; fill: #fff; }
+.lib-vis .f-fig .f-dng-lens { fill: var(--fig-badge, #1D3A8A); }
+.lib-vis .f-fig .f-dng-hole { fill: var(--fig-block-fill, #fff); }
+.lib-vis .f-fig .f-dng-blade { fill: none; stroke: var(--fig-block-fill, #fff); stroke-width: 1.5; }
+.lib-vis .f-fig .f-pix { image-rendering: pixelated; }
+@media (max-width: 639px) { .lib-vis .f-fig .f-pix { image-rendering: auto; } }
+/* dark: the tab and the AsShotNeutral key take the bright badge blue, frames sit at about 60% white */
+:root[data-theme="dark"] .lib-vis .f-fig .f-tab { fill: var(--fig-badge); }
+:root[data-theme="dark"] .lib-vis .f-fig #key { fill: #8FB0FF !important; }
+:root[data-theme="dark"] .lib-vis .f-fig .f-frame { stroke: rgba(255, 255, 255, .6); }
+
+@keyframes lib-flow { to { stroke-dashoffset: -12; } }
+.lib-code.is-fade, .lib-vis.is-fade { opacity: 0; }
+
+/* caption: part of the figure. Same serif as the labels, centred on the figure's width */
+.lib-capw { flex: none; display: flex; flex-direction: column; justify-content: flex-end; width: 100%; max-width: 672px; margin: 0 auto; padding: 12px 16px 0; text-align: center; font-family: "STIX Two Text", "Times New Roman", Times, "Liberation Serif", "Noto Serif", "DejaVu Serif", serif; text-wrap: pretty; }
+.lib-cap { display: block; margin: 0; font-size: 17px; line-height: 23px; color: var(--ink-1); }
+
+/* scrubber under the caption: progress of the selected line's animation. A hairline track, the filled part in the run colour, a small thumb */
+.lib-scrub { --p: 0; --ty: 9px; flex: none; position: relative; width: calc(100% - 32px); max-width: 640px; height: 36px; margin: 0 auto 4px; cursor: pointer; touch-action: pan-y; outline: none; -webkit-tap-highlight-color: transparent; }
+.lib-scrub__t { position: absolute; left: 0; right: 0; top: var(--ty); height: 3px; margin-top: -1.5px; border-radius: 2px; background: var(--hairline-strong); }
+.lib-scrub__f { display: block; height: 100%; width: calc(var(--p) * 100%); background: var(--lib-run); }
+.lib-scrub__k { position: absolute; top: calc(var(--ty) + 1.5px); width: 2px; height: 9px; margin: -4.5px 0 0 -1px; border-radius: 1px; background: var(--hairline-strong); }
+.lib-scrub__k.is-past { background: var(--lib-run); }
+.lib-scrub__n { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); font: 400 11px/12px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-3); pointer-events: none; }
+.lib-scrub__k.is-past .lib-scrub__n { color: var(--lib-run); }
+.lib-scrub__k.no-n .lib-scrub__n { display: none; }
+.lib-scrub__f { border-radius: 2px; }
+.lib-scrub__h { position: absolute; top: var(--ty); left: calc(var(--p) * 100%); width: 12px; height: 12px; margin: -4.5px 0 0 -6px; border-radius: 50%; background: var(--lib-run); box-shadow: 0 0 0 3px var(--surface-0); transition: transform var(--dur-fast) var(--ease-std); }
+.lib-scrub.is-drag .lib-scrub__h, .lib-scrub:focus-visible .lib-scrub__h { transform: scale(1.25); }
+.lib-scrub:focus-visible .lib-scrub__h { box-shadow: 0 0 0 3px var(--surface-0), 0 0 0 5px var(--focus); }
+.lib-scrub.is-off { opacity: .35; cursor: default; pointer-events: none; }
+.lib-scrub.is-off .lib-scrub__h { display: none; }
+
+/* hint over the bottom of the code pane: fades after the first click, step or scrub */
+.lib-hint { position: absolute; left: 24px; bottom: 10px; z-index: 1; pointer-events: none; font: 400 12px/16px var(--font-text); color: var(--ink-3); transition: opacity 400ms var(--ease-std); }
+.lib-hint.is-gone { opacity: 0; }
+.ln:not(.ln--blank) { cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lib-hl, .lib-rail__f, .ln__b, .ln__no { transition: none; }
+  .lib-vis .flow, .lib-status::before { animation: none !important; }
+}
+
+/* T and below: the visual comes first (it matters most), then its transport, then the code */
+@media (max-width: 1023px) {
+  .lib-card {
+    --lib-seg: 79px; --lib-row: 28px; --lib-lh: 18px; height: auto;
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: 108px auto 52px 224px;
+    grid-template-areas: "head" "vis" "tr" "code";
+  }
+  .lib-code { padding: 16px 16px 16px 24px; }
+  .lib-codewrap { border-right: 0; }
+  .lib-tr { border-right: 0; border-bottom: var(--bw) solid var(--hairline); }
+  .lib-fig { flex: none; }
+  .lib-vis svg { width: 640px; height: auto; aspect-ratio: var(--ar, 640 / 400); max-width: 100%; max-height: none; }
+}
+
+/* below T: nothing breaks, nothing refined */
+@media (max-width: 639px) {
+  .lib-card { height: auto; grid-template-rows: auto auto 52px 224px; }
+  .lib-head { flex-wrap: wrap; padding: 8px 0; }
+  .lib-head .switch { --cols: 2; --rows: 4; }
+  .lib-head .switch__tab { padding: 4px 8px; font-size: 14px; }
+  .lib-fig { padding: 8px 12px 0; }
+  .lib-vis svg { width: 100%; height: auto; aspect-ratio: var(--ar, 640 / 400); }
+  .lib-status, .lib-stepno__m { display: none; }
+  .lib-tr { position: relative; }
+  .lib-spd { position: static; padding-left: 4px; margin-left: 0; } .lib-spd::before { display: none; }
+  .lib-spdpop { left: 8px; width: min(300px, calc(100% - 16px)); padding: 8px 20px 6px; }
+  .lib-spdrng { height: 44px; } .lib-spdrng::-webkit-slider-thumb { margin-top: -7px; }
+  .lib-tr { gap: 4px; padding: 0 8px; }
+  .lib-stepno { font-size: 12px; width: 13ch; margin-right: 0; }
+  .lib-btn { width: 30px; }
+  .lib-tr .lib-copy { margin-left: auto; }
+  .lib-hint { display: none; }
+  .lib-capw { padding: 10px 12px 0; } .lib-cap { font-size: 16px; line-height: 21px; }
+  .lib-scrub { --ty: 16px; height: 48px; width: calc(100% - 24px); }
+  .lib-scrub__h { width: 16px; height: 16px; margin: -6.5px 0 0 -8px; }
+}

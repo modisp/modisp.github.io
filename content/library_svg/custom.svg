@@ -1,0 +1,98 @@
+<svg class="f-fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-labelledby="t-title t-desc">
+<title id="t-title">Defining a custom stage and inserting it into the pipeline</title>
+<desc id="t-desc">A module card named Gain: a header strip with the class name and a body in which the input goes through a multiply symbol and comes out as the output. The standard pipeline opens a gap after white_balance, the Gain card collapses into a stage named Gain at position 8, and the raw mosaic of raw.dng is rendered through the pipeline to an sRGB image.</desc>
+<defs>
+<marker id="f-ah" markerUnits="userSpaceOnUse" viewBox="0 0 10 9" refX="1" refY="4.5" markerWidth="10" markerHeight="9" orient="auto"><path class="f-head" d="M0 0L10 4.5L0 9L1.5 4.5z"/></marker>
+<marker id="f-ah-rem" markerUnits="userSpaceOnUse" viewBox="0 0 10 9" refX="1" refY="4.5" markerWidth="10" markerHeight="9" orient="auto"><path class="f-head-rem" d="M0 0L10 4.5L0 9L1.5 4.5z"/></marker>
+<marker id="f-ah-ins" markerUnits="userSpaceOnUse" viewBox="0 0 10 9" refX="1" refY="4.5" markerWidth="10" markerHeight="9" orient="auto"><path class="f-head-ins" d="M0 0L10 4.5L0 9L1.5 4.5z"/></marker>
+<clipPath id="clip-img"><rect x="357" y="176" width="259" height="173" rx="4"/></clipPath>
+</defs>
+
+<!-- line 6: the pipeline appears; its gap and the gain stage come later -->
+<g id="pl">
+<rect id="cont" data-morph-of="cont" x="80" y="68" width="480" height="72" rx="10" class="f-cont"/>
+<rect id="cont-to" x="32" y="68" width="576" height="72" rx="10" fill="none" stroke="none"/>
+<g id="g-left">
+<path d="M80 68V48Q80 40 88 40H172Q180 40 180 48V68Z" class="f-tab"/>
+<text x="92" y="61" class="f-tab-t">Pipeline</text>
+<rect x="90" y="80" width="46" height="48" rx="6" class="f-chip"/>
+<text x="113" y="109" text-anchor="middle" class="f-tb" style="font-size:16px">1&#8211;6</text>
+<rect x="146" y="80" width="160" height="48" rx="6" class="f-stage"/><path d="M152 80H180V128H152Q146 128 146 122V86Q146 80 152 80Z" class="f-badge"/><text x="163" y="110" text-anchor="middle" class="f-badge-t">7</text><text class="f-t" x="188" y="110">white_balance</text>
+</g>
+<g id="g-right">
+<rect x="316" y="80" width="178" height="48" rx="6" class="f-stage"/><path d="M322 80H350V128H322Q316 128 316 122V86Q316 80 322 80Z" class="f-badge"/><text x="333" y="110" text-anchor="middle" class="f-badge-t"><tspan id="xyz-badge">8</tspan></text><text class="f-t" x="358" y="110">xyz_to_prophoto</text>
+<rect x="504" y="80" width="46" height="48" rx="6" class="f-chip"/>
+<text x="527" y="109" text-anchor="middle" class="f-tb" style="font-size:16px"><tspan id="rng-r">9&#8211;17</tspan></text>
+</g>
+<rect id="slot" x="268" y="80" width="86" height="48" rx="6" class="f-dash"/>
+<g id="g-small" data-from="0,10">
+<rect class="f-ins" x="268" y="80" width="86" height="48" rx="6" vector-effect="non-scaling-stroke"/>
+<path d="M274 80H298V128H274Q268 128 268 122V86Q268 80 274 80Z" class="f-ins-badge"/>
+<text x="283" y="110" text-anchor="middle" class="f-badge-t">8</text>
+<text x="326" y="110" text-anchor="middle" class="f-t">Gain</text>
+</g>
+<rect id="hl-wb" x="98" y="80" width="160" height="48" rx="6" fill="none" style="stroke:var(--fig-modisp-stroke,#1D3A8A)" stroke-width="3.5"/>
+<rect id="hl-g" x="268" y="80" width="86" height="48" rx="6" fill="none" style="stroke:var(--fig-ins,#1E8A4C)" stroke-width="3.5"/>
+<rect id="hl-xyz" x="364" y="80" width="178" height="48" rx="6" fill="none" style="stroke:var(--fig-modisp-stroke,#1D3A8A)" stroke-width="3.5"/>
+</g>
+
+<!-- lines 2-4: the Gain module card. Header strip = the class name, body = what forward() does -->
+<g id="g-big" data-enter="rise" data-from="0,16">
+<rect x="150" y="118" width="340" height="164" rx="10" style="fill:var(--fig-block-fill,#fff);stroke:var(--fig-modisp-stroke,#1D3A8A);stroke-width:2.5"/>
+<path d="M150 162V128Q150 118 160 118H480Q490 118 490 128V162Z" class="f-tab"/>
+<text x="320" y="149" text-anchor="middle" class="f-tab-t" style="font-size:24px">Gain</text>
+<path id="a-in" class="f-arrow" marker-end="url(#f-ah)" d="M150 220H284"/>
+<text id="a-in-l" x="217" y="206" text-anchor="middle" class="f-muted">input</text>
+<g id="mul"><circle cx="320" cy="220" r="24" style="fill:var(--fig-stage-fill,#EAF1FF);stroke:var(--fig-modisp-stroke,#1D3A8A);stroke-width:2.5"/><path d="M311 211L329 229M329 211L311 229" style="fill:none;stroke:var(--fig-ink,#111317);stroke-width:3;stroke-linecap:round"/><text class="f-tb" x="320" y="266" text-anchor="middle">1.2</text></g>
+<path id="a-out" class="f-arrow" marker-end="url(#f-ah)" d="M347 220H481"/>
+<text id="a-out-l" x="420" y="206" text-anchor="middle" class="f-muted">output</text>
+</g>
+
+<!-- line 7: render. pipeline on top; raw mosaic (left) enters it from the left side, the sRGB image leaves from the right side -->
+<clipPath id="clip-raw"><rect x="60" y="176" width="259" height="173" rx="4"/></clipPath>
+<g id="dng-in"><image style="image-rendering:auto" href="assets/library/r18_custom_mosaic.png" class="f-pix" x="60" y="176" width="259" height="173" preserveAspectRatio="none" clip-path="url(#clip-raw)"/><rect class="f-frame" x="60" y="176" width="259" height="173" rx="4"/><g class="f-dng" transform="translate(44 157.33) scale(1.133)"><g transform="translate(-1.47 -1.68) scale(0.105)"><defs>
+    <linearGradient id="dng_ring_custom1" x1="0%" y1="20%" x2="100%" y2="80%">
+      <stop offset="0%" stop-color="#8ab0ff" />
+      <stop offset="50%" stop-color="#6c92e6" />
+      <stop offset="100%" stop-color="#48b8c7" />
+    </linearGradient>
+    <linearGradient id="dng_core_custom1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#1e4e5f" />
+    </linearGradient>
+    <clipPath id="dng_ap_clip_custom1">
+      <circle cx="305" cy="316" r="126" />
+    </clipPath>
+  </defs>
+    
+    <path d="M118,16 L372,16 L482,126 L482,476 Q482,488 470,488 L130,488 Q118,488 118,476 L118,16 Z" style="fill:#f8fafc;stroke:#1e293b;stroke-width:12px;stroke-linejoin:round;" />
+    <path d="M372,16 L372,114 Q372,126 384,126 L482,126 Z" style="fill:#dbeafe;stroke:#1e293b;stroke-width:12px;stroke-linejoin:round;" />
+
+    
+    <circle cx="305" cy="316" r="126" style="fill:url(#dng_ring_custom1);stroke:#1e293b;stroke-width:10px;" />
+    <circle cx="305" cy="316" r="104" style="fill:url(#dng_core_custom1);" />
+    <g clip-path="url(#dng_ap_clip_custom1)">
+      <path d="M328,281 A128,128 0 0,0 218,216" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M328,281 A128,128 0 0,0 218,216" transform="rotate(72, 305, 316)" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M328,281 A128,128 0 0,0 218,216" transform="rotate(144, 305, 316)" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M328,281 A128,128 0 0,0 218,216" transform="rotate(216, 305, 316)" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M328,281 A128,128 0 0,0 218,216" transform="rotate(288, 305, 316)" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M277.5,284.5 A128,128 0 0,1 328.0,281.0 A128,128 0 0,1 346.8,327.8 A128,128 0 0,1 307.5,359.5 A128,128 0 0,1 264.5,332.2 A128,128 0 0,1 277.5,284.5 Z" style="fill:#ffffff;" />
+    </g>
+
+    
+    <path d="M28,42 L336,42 Q350,42 350,56 L350,158 Q350,172 336,172 L28,172 Q14,172 14,158 L14,56 Q14,42 28,42 Z" style="fill:#0f172a;stroke:#a7c4ff;stroke-width:8px;" />
+    <g style="fill:#38bdf8;fill-rule:nonzero;" transform="translate(-8, 4)">
+      <path d="M86,60.5 L110.5,60.5 C135.5,60.5 148.5,75.5 148.5,102.5 C148.5,130.5 135.0,145.5 109.5,145.5 L86,145.5 L86,60.5 Z M103.5,131.2 L109.2,131.2 C122.8,131.2 130.2,121.0 130.2,102.5 C130.2,85.0 123.0,74.8 109.5,74.8 L103.5,74.8 L103.5,131.2 Z" />
+      <path d="M161.5,145.5 L161.5,60.5 L180.5,60.5 L197.2,98.5 C201.5,108.2 205.5,118.5 208.2,126.8 L208.8,126.8 C207.8,116.2 207.2,104.0 207.2,91.0 L207.2,60.5 L223.8,60.5 L223.8,145.5 L205.8,145.5 L188.5,106.2 C184.2,96.5 179.8,86.0 177.0,77.2 L176.4,77.2 C177.2,87.8 177.8,100.5 177.8,114.5 L177.8,145.5 L161.5,145.5 Z" />
+      <path d="M298.5,141.8 C293.0,144.2 283.2,146.5 273.5,146.5 C258.5,146.5 247.5,142.0 240.0,134.2 C232.8,126.8 229.2,115.5 229.2,103.2 C229.2,74.8 247.8,59.5 275.2,59.5 C284.8,59.5 292.8,61.5 296.8,63.5 L293.0,78.0 C289.0,76.0 283.2,74.2 275.5,74.2 C259.2,74.2 248.2,84.2 248.2,102.8 C248.2,121.5 258.8,131.8 274.2,131.8 C278.5,131.8 281.8,131.2 283.2,130.5 L283.2,111.0 L271.5,111.0 L271.5,97.0 L298.5,97.0 L298.5,141.8 Z" />
+    </g>
+  </g></g><text class="f-t" x="189.5" y="373" text-anchor="middle">raw.dng</text></g>
+<path id="a-dng" class="f-arrow" marker-end="url(#f-ah)" d="M60 262.5H34Q26 262.5 26 254.5V93Q26 87 32 87H36"/>
+<path id="a-img" class="f-arrow" marker-end="url(#f-ah)" d="M594 87H600Q606 87 606 93V146Q606 152 600 152H492.5Q486.5 152 486.5 158V167"/>
+<g id="img">
+<image id="img-i" x="357" y="176" width="259" height="173" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-img)" href="assets/library/r18_custom_gain.jpg"/>
+<rect x="357" y="176" width="259" height="173" rx="5" class="f-frame"/>
+<text x="486.5" y="373" text-anchor="middle" class="f-t">sRGB image</text>
+</g>
+</svg>

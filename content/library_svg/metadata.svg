@@ -1,0 +1,78 @@
+<svg class="f-fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-labelledby="t-title t-desc">
+<title id="t-title">Same raw mosaic, edited metadata</title>
+<desc id="t-desc">The file raw.dng is shown as its raw mosaic with the DNG icon at the corner. It splits into two separate blocks, the raw mosaic and the metadata block, which move left. MOD-ISP takes both and renders the original image. Then the AsShotNeutral value in the same metadata block is crossed out in red and a new value is written in green, and MOD-ISP renders the edited image from the same raw mosaic.</desc>
+<defs>
+<marker id="f-ah" markerUnits="userSpaceOnUse" viewBox="0 0 10 9" refX="1" refY="4.5" markerWidth="10" markerHeight="9" orient="auto"><path class="f-head" d="M0 0L10 4.5L0 9L1.5 4.5z"/></marker>
+<marker id="f-ah-rem" markerUnits="userSpaceOnUse" viewBox="0 0 10 9" refX="1" refY="4.5" markerWidth="10" markerHeight="9" orient="auto"><path class="f-head-rem" d="M0 0L10 4.5L0 9L1.5 4.5z"/></marker>
+<marker id="f-ah-ins" markerUnits="userSpaceOnUse" viewBox="0 0 10 9" refX="1" refY="4.5" markerWidth="10" markerHeight="9" orient="auto"><path class="f-head-ins" d="M0 0L10 4.5L0 9L1.5 4.5z"/></marker>
+<clipPath id="cl-rawdng"><rect x="44" y="142" width="176" height="117" rx="4"/></clipPath>
+<clipPath id="cl-raw"><rect x="28" y="28" width="176" height="117" rx="4"/></clipPath>
+<clipPath id="cl-out1"><rect x="444" y="28" width="168" height="112" rx="4"/></clipPath>
+<clipPath id="cl-out2"><rect x="444" y="220" width="168" height="112" rx="4"/></clipPath>
+</defs>
+<!-- line 2: raw.dng is its raw mosaic with the DNG icon at the corner; it splits into two separate blocks -->
+<g id="file1"><image style="image-rendering:auto" href="assets/library/meta_mosaic_cfa_iphone.png" class="f-pix" x="44" y="142" width="176" height="117" preserveAspectRatio="none" clip-path="url(#cl-rawdng)"/><rect class="f-frame" x="44" y="142" width="176" height="117" rx="4"/><g class="f-dng" transform="translate(30 130)"><g transform="translate(-1.40 -1.60) scale(0.1)"><defs>
+    <linearGradient id="dng_ring_metadata1" x1="0%" y1="20%" x2="100%" y2="80%">
+      <stop offset="0%" stop-color="#8ab0ff" />
+      <stop offset="50%" stop-color="#6c92e6" />
+      <stop offset="100%" stop-color="#48b8c7" />
+    </linearGradient>
+    <linearGradient id="dng_core_metadata1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#1e4e5f" />
+    </linearGradient>
+    <clipPath id="dng_ap_clip_metadata1">
+      <circle cx="305" cy="316" r="126" />
+    </clipPath>
+  </defs>
+    
+    <path d="M118,16 L372,16 L482,126 L482,476 Q482,488 470,488 L130,488 Q118,488 118,476 L118,16 Z" style="fill:#f8fafc;stroke:#1e293b;stroke-width:12px;stroke-linejoin:round;" />
+    <path d="M372,16 L372,114 Q372,126 384,126 L482,126 Z" style="fill:#dbeafe;stroke:#1e293b;stroke-width:12px;stroke-linejoin:round;" />
+
+    
+    <circle cx="305" cy="316" r="126" style="fill:url(#dng_ring_metadata1);stroke:#1e293b;stroke-width:10px;" />
+    <circle cx="305" cy="316" r="104" style="fill:url(#dng_core_metadata1);" />
+    <g clip-path="url(#dng_ap_clip_metadata1)">
+      <path d="M328,281 A128,128 0 0,0 218,216" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M328,281 A128,128 0 0,0 218,216" transform="rotate(72, 305, 316)" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M328,281 A128,128 0 0,0 218,216" transform="rotate(144, 305, 316)" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M328,281 A128,128 0 0,0 218,216" transform="rotate(216, 305, 316)" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M328,281 A128,128 0 0,0 218,216" transform="rotate(288, 305, 316)" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M277.5,284.5 A128,128 0 0,1 328.0,281.0 A128,128 0 0,1 346.8,327.8 A128,128 0 0,1 307.5,359.5 A128,128 0 0,1 264.5,332.2 A128,128 0 0,1 277.5,284.5 Z" style="fill:#ffffff;" />
+    </g>
+
+    
+    <path d="M28,42 L336,42 Q350,42 350,56 L350,158 Q350,172 336,172 L28,172 Q14,172 14,158 L14,56 Q14,42 28,42 Z" style="fill:#0f172a;stroke:#a7c4ff;stroke-width:8px;" />
+    <g style="fill:#38bdf8;fill-rule:nonzero;" transform="translate(-8, 4)">
+      <path d="M86,60.5 L110.5,60.5 C135.5,60.5 148.5,75.5 148.5,102.5 C148.5,130.5 135.0,145.5 109.5,145.5 L86,145.5 L86,60.5 Z M103.5,131.2 L109.2,131.2 C122.8,131.2 130.2,121.0 130.2,102.5 C130.2,85.0 123.0,74.8 109.5,74.8 L103.5,74.8 L103.5,131.2 Z" />
+      <path d="M161.5,145.5 L161.5,60.5 L180.5,60.5 L197.2,98.5 C201.5,108.2 205.5,118.5 208.2,126.8 L208.8,126.8 C207.8,116.2 207.2,104.0 207.2,91.0 L207.2,60.5 L223.8,60.5 L223.8,145.5 L205.8,145.5 L188.5,106.2 C184.2,96.5 179.8,86.0 177.0,77.2 L176.4,77.2 C177.2,87.8 177.8,100.5 177.8,114.5 L177.8,145.5 L161.5,145.5 Z" />
+      <path d="M298.5,141.8 C293.0,144.2 283.2,146.5 273.5,146.5 C258.5,146.5 247.5,142.0 240.0,134.2 C232.8,126.8 229.2,115.5 229.2,103.2 C229.2,74.8 247.8,59.5 275.2,59.5 C284.8,59.5 292.8,61.5 296.8,63.5 L293.0,78.0 C289.0,76.0 283.2,74.2 275.5,74.2 C259.2,74.2 248.2,84.2 248.2,102.8 C248.2,121.5 258.8,131.8 274.2,131.8 C278.5,131.8 281.8,131.2 283.2,130.5 L283.2,111.0 L271.5,111.0 L271.5,97.0 L298.5,97.0 L298.5,141.8 Z" />
+    </g>
+  </g></g><text class="f-t" x="132.0" y="281" text-anchor="middle">raw.dng</text></g>
+<path id="split-a" class="f-arrow" marker-end="url(#f-ah)" d="M225 200H232Q240 200 240 192V94Q240 86 248 86H251"/>
+<path id="split-b" class="f-arrow" marker-end="url(#f-ah)" d="M225 200H232Q240 200 240 208V277Q240 285 248 285H251"/>
+<g id="blkA"><image style="image-rendering:auto" href="assets/library/meta_mosaic_cfa_iphone.png" class="f-pix" x="28" y="28" width="176" height="117" preserveAspectRatio="none" clip-path="url(#cl-raw)"/><rect class="f-frame" x="28" y="28" width="176" height="117" rx="4"/><text class="f-t" x="116.0" y="167" text-anchor="middle">raw mosaic</text></g>
+<g id="blkB"><rect id="card" data-morph-of="card" class="f-block" style="stroke:var(--fig-modisp-stroke,#1D3A8A)" x="28" y="232" width="176" height="106" rx="6"/><rect id="card-to" x="28" y="232" width="176" height="128" fill="none" stroke="none"/>
+<path class="f-tab" d="M28 258V238Q28 232 34 232H198Q204 232 204 238V258z"/>
+<text class="f-tab-t" x="40" y="251">metadata</text>
+<text id="key" class="f-mono" style="font-size:14px;font-weight:700;fill:var(--fig-badge,#1D3A8A)" x="40" y="282">AsShotNeutral =</text>
+<text id="old-plain" class="f-mono" style="font-size:14px" x="40" y="304">[0.46, 1.00, 0.57]</text>
+<text id="old-red" class="f-mono" style="font-size:14px;font-weight:700;fill:color-mix(in srgb,var(--fig-rem,#D9342B) 68%,var(--fig-ink,#111317))" x="40" y="304">[0.46, 1.00, 0.57]</text>
+<path id="strike" class="f-strike" style="stroke-width:2.5" d="M38 299.5H182"/>
+<text id="card-new" class="f-mono" data-enter="rise" style="font-size:14px;font-weight:700;fill:var(--fig-ins,#1E8A4C)" x="40" y="326">[0.32, 1.00, 0.85]</text>
+<g id="more"><path d="M40 316H192" style="stroke:var(--fig-badge,#1D3A8A);stroke-width:1;opacity:.25"/><rect x="40" y="324" width="66" height="5" rx="2.5" style="fill:var(--fig-badge,#1D3A8A);opacity:.28"/><rect x="114" y="324" width="40" height="5" rx="2.5" style="fill:var(--fig-badge,#1D3A8A);opacity:.28"/></g></g>
+<!-- brief gloss for the tag, only while the block first appears -->
+<g id="gloss"><rect x="262" y="267" width="172" height="46" style="fill:var(--fig-badge,#1D3A8A);opacity:.2"/><path class="f-arrow" marker-end="url(#f-ah)" d="M478 290H445"/><text class="f-t" x="486" y="284">white point stored</text><text class="f-t" x="486" y="305">in the DNG</text></g>
+
+<!-- MOD-ISP takes both blocks, orthogonal arrows; run 2 gets its own copies of the input arrows -->
+<g id="box"><rect class="f-modisp" x="262" y="162" width="128" height="56" rx="10"/><text class="f-modisp-t" x="326" y="198" text-anchor="middle">MOD-ISP</text></g>
+<rect id="box-flash" class="f-modisp-flash" x="262" y="162" width="128" height="56" rx="10"/>
+<path id="a-in1r" class="f-arrow" marker-end="url(#f-ah)" d="M208 86H222Q230 86 230 94V168Q230 176 238 176H253"/>
+<path id="a-in2r" class="f-arrow" marker-end="url(#f-ah)" d="M208 86H222Q230 86 230 94V168Q230 176 238 176H253"/>
+<path id="a-in1m" class="f-arrow" marker-end="url(#f-ah)" d="M208 285H222Q230 285 230 277V212Q230 204 238 204H253"/>
+<path id="a-in2m" class="f-arrow" marker-end="url(#f-ah)" d="M208 296H222Q230 296 230 288V212Q230 204 238 204H253"/>
+<path id="a-out1" class="f-arrow" marker-end="url(#f-ah)" d="M392 190H410Q418 190 418 182V92Q418 84 426 84H435"/>
+<path id="a-out2" class="f-arrow" marker-end="url(#f-ah)" d="M392 190H410Q418 190 418 198V268Q418 276 426 276H435"/>
+<g id="out1"><g clip-path="url(#cl-out1)"><image id="img-as" x="444" y="28" width="168" height="112" preserveAspectRatio="xMidYMid slice"/></g><rect class="f-frame" x="444" y="28" width="168" height="112" rx="5"/><text class="f-t" x="528.0" y="162" text-anchor="middle">sRGB image w/ original<tspan x="528.0" dy="20">white point</tspan></text></g>
+<g id="out2"><g clip-path="url(#cl-out2)"><image id="img-warm" x="444" y="220" width="168" height="112" preserveAspectRatio="xMidYMid slice"/></g><rect class="f-frame" x="444" y="220" width="168" height="112" rx="5"/><text class="f-t" x="528.0" y="354" text-anchor="middle">sRGB image w/ edited<tspan x="528.0" dy="20">white point</tspan></text></g>
+</svg>

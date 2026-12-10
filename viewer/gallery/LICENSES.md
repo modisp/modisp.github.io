@@ -1,0 +1,21 @@
+# Gallery licenses
+
+Photos marked "Photo by the authors" were taken by the authors of this work. Photos marked CC0 are public domain (CC0 1.0 Universal, no rights reserved) samples from the raw.pixls.us archive (raw.pixls.us, CC0).
+
+- dsc02172.dng (SONY ILCE-7RM4): Photo by the authors. Original file name DSC02172.dng; reduced copy: raw binned 2x2 per colour plane (6304x4180 -> 3152x2090), all DNG tags kept. Sony A7R IV (ILCE-7RM4): lantern under cherry blossoms; lens-correction warp, hue/sat map and look table.
+- iphone16_night.dng (Apple iPhone 16 Pro Max): Provided by the authors (Karanpreet Raja). Original file name IMG_2052.DNG; unchanged copy, location data removed. Apple iPhone 16 Pro Max: coloured lights and decorations in a dark scene at ISO 800; vignette correction.
+- flower.dng (SONY ILCE-7RM4): Photo by the authors. Original file name flower.dng; reduced copy: raw binned 2x2 per colour plane (6304x4180 -> 3152x2090), all DNG tags kept. Sony A7R IV (ILCE-7RM4): butterfly on a yellow flower at ISO 1000 with a 2x teleconverter.
+- pixel8pro.dng (Google Pixel 8 Pro): raw.pixls.us, CC0 1.0. Original file name Google_Pixel_8_Pro__PXL_20240415_103400204.RAW-02.ORIGINAL.dng; reduced copy: raw binned 3x3 per colour plane (8160x6144 -> 2720x2048), all DNG tags kept. Google Pixel 8 Pro: sunset reflections; tone curve, profile gain table map, GainMap and warp opcodes.
+- walnuts.dng (HUAWEI AUM-L29): raw.pixls.us, CC0 1.0. Original file name Huawei_AUM-L29__IMG_20181222_154757.dng; reduced copy: raw binned 2x2 per colour plane (4208x3120 -> 2104x1560), all DNG tags kept. Huawei AUM-L29 phone: bowl of walnuts with a nutcracker on a patterned tablecloth.
+- bird.dng (NIKON CORPORATION COOLPIX P1000): Photo by the authors. Original file name bird.dng; reduced copy: raw binned 2x2 per colour plane (4624x3470 -> 2312x1734), all DNG tags kept. Nikon Coolpix P1000 superzoom: red-crested turaco on a branch.
+- hasselblad.dng (Hasselblad L2D-20c): raw.pixls.us, CC0 1.0. Original file name Hasselblad_L2D-20c__DJI_0023.dng; reduced copy: raw binned 2x2 per colour plane (5376x3956 -> 2640x1978), all DNG tags kept. Hasselblad L2D-20c (DJI Mavic 3) aerial beach; hue/sat map, tone curve, GainMap and warp opcodes.
+- kitten.dng (Xiaomi Redmi Note 7): raw.pixls.us, CC0 1.0. Original file name Xiaomi_Redmi_Note_7__IMG_20190615_155524.dng; reduced copy: raw binned 2x2 per colour plane (4000x3000 -> 2000x1500), all DNG tags kept. Xiaomi Redmi Note 7 phone: sleeping kitten indoors.
+- mountain_goat.dng (SONY ILCE-7M4): Photo by the authors. Original file name mountain_goat.dng; reduced copy: raw binned 2x2 per colour plane (7038x4686 -> 3518x2342), all DNG tags kept. Sony A7 IV (ILCE-7M4): mountain goat against a deep blue sky.
+- indigo_halloween.dng (Apple iPhone 15 Plus): Photo by the authors. Original file name IDG_20261101_212149_347.DNG; unchanged copy, location data removed. Apple iPhone 15 Plus (Indigo app): Halloween graveyard under coloured lights; RGBTables and profile gain table map.
+- lantern.dng (OLYMPUS IMAGING CORP. E-M1): Photo by the authors. Original file name lantern.dng; unchanged copy, location data removed. Olympus E-M1: paper lanterns at dusk; portrait orientation tag (rotate 270), hue/sat map and look table.
+- facade.dng (PENTAX RICOH IMAGING PENTAX MX-1): raw.pixls.us, CC0 1.0. Original file name Pentax_Ricoh_MX-1__pentax_mx1_raw2.dng; reduced copy: raw binned 2x2 per colour plane (4016x3010 -> 2008x1504), all DNG tags kept. Ricoh Pentax MX-1 compact: colourful panelled building facade.
+- dji_fc6310.dng (DJI FC6310): raw.pixls.us, CC0 1.0. Original file name DJI_FC6310__DJI_0220.dng; reduced copy: raw binned 2x2 per colour plane (5472x3648 -> 2736x1824), all DNG tags kept. DJI FC6310 (Phantom 4 Pro) aerial village; vignette and warp opcodes.
+- indian_dancer.dng (SONY ILCE-7RM4A): Photo by the authors. Original file name indian_dancer.dng; reduced copy: raw binned 3x3 per colour plane (9600x6376 -> 3200x2124), all DNG tags kept. Sony A7R IVA (ILCE-7RM4A): Bharatanatyam dancer on a dark stage at ISO 12800.
+
+The baseline renders in each gallery folder are derivative works of those files and carry the same terms.
+Reduced copies were written by the DNG SDK (dng_validate -dng) after binning; GPS and maker notes are not carried over.

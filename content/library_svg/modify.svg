@@ -1,0 +1,80 @@
+<svg class="f-fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-labelledby="t-title t-desc">
+<title id="t-title">Modifying the pipeline and comparing outputs</title>
+<desc id="t-desc">Top row: the raw mosaic of raw.dng runs through a pipeline, whose sRGB output is parked below as the before image. In the same pipeline tone_map is crossed out and thrown away, and my_tone_net is inserted as stage 13. Running it again gives the after image. Bottom row: before minus after equals difference, the per-pixel difference of the two outputs.</desc>
+<defs>
+<marker id="f-ah" markerUnits="userSpaceOnUse" viewBox="0 0 10 9" refX="1" refY="4.5" markerWidth="10" markerHeight="9" orient="auto"><path class="f-head" d="M0 0L10 4.5L0 9L1.5 4.5z"/></marker>
+<marker id="f-ah-rem" markerUnits="userSpaceOnUse" viewBox="0 0 10 9" refX="1" refY="4.5" markerWidth="10" markerHeight="9" orient="auto"><path class="f-head-rem" d="M0 0L10 4.5L0 9L1.5 4.5z"/></marker>
+<marker id="f-ah-ins" markerUnits="userSpaceOnUse" viewBox="0 0 10 9" refX="1" refY="4.5" markerWidth="10" markerHeight="9" orient="auto"><path class="f-head-ins" d="M0 0L10 4.5L0 9L1.5 4.5z"/></marker>
+<clipPath id="cl-raw"><rect x="36" y="52" width="96" height="64" rx="4"/></clipPath>
+<clipPath id="modify-c1"><rect x="448" y="210" width="168" height="112" rx="4"/></clipPath>
+<clipPath id="modify-c2"><rect x="448" y="210" width="168" height="112" rx="4"/></clipPath>
+<clipPath id="modify-c3"><rect x="448" y="210" width="168" height="112" rx="4"/></clipPath>
+</defs>
+
+<!-- line 3: the pipeline, edited in place from here on -->
+<rect id="cont" class="f-cont" x="170" y="52" width="410" height="64" rx="10"/>
+<path id="tab" class="f-tab" d="M170 52V32Q170 24 178 24H250Q258 24 258 32V52Z"/><text id="tab-t" class="f-tab-t" x="180" y="44">Pipeline</text>
+<g id="chipL"><rect class="f-chip" x="180" y="60" width="46" height="48" rx="6"/><text class="f-tb" style="font-size:16px" x="203" y="89" text-anchor="middle">1&#8211;11</text></g>
+<g id="st12"><rect class="f-stage" x="232" y="60" width="126" height="48" rx="6"/><path class="f-badge" d="M238 60H266V108H238Q232 108 232 102V66Q232 60 238 60Z"/><text class="f-badge-t" x="249" y="90.0" text-anchor="middle">12</text><text class="f-t" x="274" y="90.0">profile_lut</text></g>
+<g id="st13"><rect class="f-stage" x="364" y="60" width="156" height="48" rx="6"/><path class="f-badge" d="M370 60H398V108H370Q364 108 364 102V66Q364 60 370 60Z"/><text class="f-badge-t" x="381" y="90.0" text-anchor="middle">13</text><text class="f-t" x="406" y="90.0">tone_map</text></g>
+<g id="chipR"><rect class="f-chip" x="524" y="60" width="46" height="48" rx="6"/><text class="f-tb" style="font-size:16px" x="547" y="89" text-anchor="middle">14&#8211;17</text></g>
+<rect id="flash" class="f-modisp-flash" x="170" y="52" width="410" height="64" rx="10"/>
+<!-- line 4: raw mosaic in, output leaves on the right and drops straight into its slot -->
+<g id="dng"><image style="image-rendering:auto" href="assets/library/r18_modify_mosaic.png" class="f-pix" x="36" y="52" width="96" height="64" preserveAspectRatio="none" clip-path="url(#cl-raw)"/><rect class="f-frame" x="36" y="52" width="96" height="64" rx="4"/><g class="f-dng" transform="translate(28 42.67) scale(0.567)"><g transform="translate(-1.47 -1.68) scale(0.105)"><defs>
+    <linearGradient id="dng_ring_modify1" x1="0%" y1="20%" x2="100%" y2="80%">
+      <stop offset="0%" stop-color="#8ab0ff" />
+      <stop offset="50%" stop-color="#6c92e6" />
+      <stop offset="100%" stop-color="#48b8c7" />
+    </linearGradient>
+    <linearGradient id="dng_core_modify1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#1e4e5f" />
+    </linearGradient>
+    <clipPath id="dng_ap_clip_modify1">
+      <circle cx="305" cy="316" r="126" />
+    </clipPath>
+  </defs>
+    
+    <path d="M118,16 L372,16 L482,126 L482,476 Q482,488 470,488 L130,488 Q118,488 118,476 L118,16 Z" style="fill:#f8fafc;stroke:#1e293b;stroke-width:12px;stroke-linejoin:round;" />
+    <path d="M372,16 L372,114 Q372,126 384,126 L482,126 Z" style="fill:#dbeafe;stroke:#1e293b;stroke-width:12px;stroke-linejoin:round;" />
+
+    
+    <circle cx="305" cy="316" r="126" style="fill:url(#dng_ring_modify1);stroke:#1e293b;stroke-width:10px;" />
+    <circle cx="305" cy="316" r="104" style="fill:url(#dng_core_modify1);" />
+    <g clip-path="url(#dng_ap_clip_modify1)">
+      <path d="M328,281 A128,128 0 0,0 218,216" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M328,281 A128,128 0 0,0 218,216" transform="rotate(72, 305, 316)" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M328,281 A128,128 0 0,0 218,216" transform="rotate(144, 305, 316)" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M328,281 A128,128 0 0,0 218,216" transform="rotate(216, 305, 316)" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M328,281 A128,128 0 0,0 218,216" transform="rotate(288, 305, 316)" style="fill:none;stroke:#ffffff;stroke-width:7px;" />
+      <path d="M277.5,284.5 A128,128 0 0,1 328.0,281.0 A128,128 0 0,1 346.8,327.8 A128,128 0 0,1 307.5,359.5 A128,128 0 0,1 264.5,332.2 A128,128 0 0,1 277.5,284.5 Z" style="fill:#ffffff;" />
+    </g>
+
+    
+    <path d="M28,42 L336,42 Q350,42 350,56 L350,158 Q350,172 336,172 L28,172 Q14,172 14,158 L14,56 Q14,42 28,42 Z" style="fill:#0f172a;stroke:#a7c4ff;stroke-width:8px;" />
+    <g style="fill:#38bdf8;fill-rule:nonzero;" transform="translate(-8, 4)">
+      <path d="M86,60.5 L110.5,60.5 C135.5,60.5 148.5,75.5 148.5,102.5 C148.5,130.5 135.0,145.5 109.5,145.5 L86,145.5 L86,60.5 Z M103.5,131.2 L109.2,131.2 C122.8,131.2 130.2,121.0 130.2,102.5 C130.2,85.0 123.0,74.8 109.5,74.8 L103.5,74.8 L103.5,131.2 Z" />
+      <path d="M161.5,145.5 L161.5,60.5 L180.5,60.5 L197.2,98.5 C201.5,108.2 205.5,118.5 208.2,126.8 L208.8,126.8 C207.8,116.2 207.2,104.0 207.2,91.0 L207.2,60.5 L223.8,60.5 L223.8,145.5 L205.8,145.5 L188.5,106.2 C184.2,96.5 179.8,86.0 177.0,77.2 L176.4,77.2 C177.2,87.8 177.8,100.5 177.8,114.5 L177.8,145.5 L161.5,145.5 Z" />
+      <path d="M298.5,141.8 C293.0,144.2 283.2,146.5 273.5,146.5 C258.5,146.5 247.5,142.0 240.0,134.2 C232.8,126.8 229.2,115.5 229.2,103.2 C229.2,74.8 247.8,59.5 275.2,59.5 C284.8,59.5 292.8,61.5 296.8,63.5 L293.0,78.0 C289.0,76.0 283.2,74.2 275.5,74.2 C259.2,74.2 248.2,84.2 248.2,102.8 C248.2,121.5 258.8,131.8 274.2,131.8 C278.5,131.8 281.8,131.2 283.2,130.5 L283.2,111.0 L271.5,111.0 L271.5,97.0 L298.5,97.0 L298.5,141.8 Z" />
+    </g>
+  </g></g><text class="f-t" x="84.0" y="140" text-anchor="middle">raw.dng</text></g>
+<path id="a-in" class="f-arrow" marker-end="url(#f-ah)" d="M136 84H158"/>
+<path id="a-out" class="f-arrow" marker-end="url(#f-ah)" d="M583 84H596Q602 84 602 90V170Q602 176 596 176H538Q532 176 532 182V198"/>
+<path id="a-out2" class="f-arrow" marker-end="url(#f-ah)" d="M583 84H596Q602 84 602 90V170Q602 176 596 176H538Q532 176 532 182V198"/>
+<g id="out"><g clip-path="url(#modify-c1)"><image id="img-out1" x="448" y="210" width="168" height="112" preserveAspectRatio="xMidYMid slice"/></g><rect class="f-frame" x="448" y="210" width="168" height="112" rx="5"/><text class="f-t" x="532.0" y="344" text-anchor="middle">before</text></g>
+<!-- line 5: throw tone_map out of the same pipeline -->
+<g id="slot13"><rect class="f-dash" x="364" y="60" width="156" height="48" rx="6"/><text class="f-muted" x="377" y="90">13</text></g>
+<g id="remgrp"><g id="remblk"><rect class="f-rem" x="364" y="60" width="156" height="48" rx="6"/><path class="f-rem-badge" d="M370 60H398V108H370Q364 108 364 102V66Q364 60 370 60Z"/><text class="f-badge-t" x="381" y="90.0" text-anchor="middle">13</text><text class="f-t" x="406" y="90.0">tone_map</text></g>
+<g id="xmark"><path class="f-strike" style="stroke-width:3" d="M368 64L516 104"/><path class="f-strike" style="stroke-width:3" d="M516 64L368 104"/></g></g>
+<path id="remarr" class="f-arrow-rem" marker-end="url(#f-ah-rem)" d="M442 119Q440 176 346 178"/>
+<text id="remt" class="f-rem-t" x="334" y="184" text-anchor="end">remove</text>
+<!-- line 6: my_tone_net comes in from below -->
+<path id="insarr" class="f-arrow-ins" marker-end="url(#f-ah-ins)" d="M442 150V128"/>
+<g id="insblk"><g id="insblk-i"><rect class="f-ins" x="364" y="60" width="156" height="48" rx="6"/><path class="f-ins-badge" d="M370 60H398V108H370Q364 108 364 102V66Q364 60 370 60Z"/><text class="f-badge-t" x="381" y="90.0" text-anchor="middle">13</text><text class="f-t" x="406" y="90.0">my_tone_net</text></g></g>
+<!-- line 7: run again, output drops into the after slot -->
+<g id="out2"><g clip-path="url(#modify-c2)"><image id="img-out2" x="448" y="210" width="168" height="112" preserveAspectRatio="xMidYMid slice"/></g><rect class="f-frame" x="448" y="210" width="168" height="112" rx="5"/><text class="f-t" x="532.0" y="344" text-anchor="middle">after</text></g>
+<!-- line 8: before - after = difference -->
+<text id="equals" x="426" y="280.0" text-anchor="middle" style="font-family:'STIX Two Text','Times New Roman',Times,'Liberation Serif','Noto Serif','DejaVu Serif',serif;font-size:44px;fill:var(--fig-ink,#111317)">=</text>
+<text id="minus" x="214" y="280.0" text-anchor="middle" style="font-family:'STIX Two Text','Times New Roman',Times,'Liberation Serif','Noto Serif','DejaVu Serif',serif;font-size:44px;fill:var(--fig-ink,#111317)">&#8722;</text>
+<g id="diff"><g clip-path="url(#modify-c3)"><image id="img-diff" x="448" y="210" width="168" height="112" preserveAspectRatio="xMidYMid slice"/></g><rect class="f-frame" x="448" y="210" width="168" height="112" rx="5"/><text class="f-t" x="532.0" y="344" text-anchor="middle">difference</text></g>
+</svg>
