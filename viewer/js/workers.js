@@ -43,6 +43,8 @@ onmessage = async e => {
                 if (res.bad) tr.push(res.bad.buffer);
                 if (res.raw) tr.push(res.raw.buffer, res.lin.buffer);
                 if (res.rs) tr.push(res.rs.buffer, res.ls.buffer);
+                if (res.raw1) tr.push(res.raw1.buffer);
+                if (res.rs0) tr.push(res.rs0.buffer);
             }
             postMessage({ id: m.id, res }, tr);
         }

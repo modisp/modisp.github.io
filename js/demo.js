@@ -6,6 +6,10 @@
   'use strict';
   var NS = window.MODISP = window.MODISP || {};
   var D = window.MODISP_SCENES, STAGES = (window.MODISP_STAGES || { stages: [] }).stages;
+  // an unnumbered first cell: the values stored in the file, before stage 1, to compare with what the opcodes and linearization do
+  STAGES = [{ n: 0, raw: true, name: 'Raw', short: 'Raw', role: 'The sensor values as stored in the file, before any processing.', lib: 'raw_cfa', editor: 'Raw CFA' }].concat(STAGES);
+  /** 'Stage 3' or 'Raw' (lower: 'stage 3' or 'raw'). */
+  function stLab(s, lower) { return s.raw ? (lower ? 'raw' : 'Raw') : (lower ? 'stage ' : 'Stage ') + s.n; }
   var section = document.getElementById('demo'), frame = document.getElementById('demo-frame'), after = document.getElementById('demo-after');
   if (!frame || !D || !NS.live || !NS.kit) return;
   var L = NS.live, K = NS.kit, el = K.el, clamp = K.clamp, icon = K.icon;
@@ -81,6 +85,8 @@
   zB.appendChild(imgB); zB.appendChild(diffCv); paneB.appendChild(zB); paneB.hidden = true;
   var labA = el('div', 'd-label d-label--a', 'MOD-ISP'), labB = el('div', 'd-label d-label--b');
   paneA.appendChild(labA); paneB.appendChild(labB); labA.hidden = true;
+  // the baselines are stored downsampled, so past their own size the browser enlarges them and they look softer than the live render
+  var labZ = el('div', 'd-label d-label--b d-label--note'); labZ.hidden = true; paneB.appendChild(labZ);
   var divider = el('div', 'd-divider'); divider.tabIndex = 0; divider.setAttribute('role', 'slider'); divider.setAttribute('aria-label', 'Comparison divider');
   divider.setAttribute('aria-valuemin', '0'); divider.setAttribute('aria-valuemax', '100'); divider.hidden = true;
   divider.innerHTML = '<span class="d-grip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 7l-5 5 5 5"/><path d="M14 7l5 5-5 5"/></svg></span>';
@@ -136,21 +142,21 @@
   function viewOpt(txt, tip, key) {
     var lab = el('label', 'd-opt'), cb = el('input'); cb.type = 'checkbox'; cb.checked = !!S[key]; lab.setAttribute('data-tip', tip);
     lab.appendChild(cb); lab.appendChild(el('span', null, txt)); sOpts.appendChild(lab);
-    cb.addEventListener('change', function () { S[key] = cb.checked; beginXfade(); scheduleRender(); });
+    cb.addEventListener('change', function () { S[key] = cb.checked; heatHide(); beginXfade(); scheduleRender(); });
     lab._cb = cb; return lab;
   }
   var optGamma = viewOpt('Apply gamma', 'Stages before 16 hold linear values. On, this preview is gamma encoded for display. Off, the linear values are shown as they are.', 'vGamma');
   var optOrient = viewOpt('Apply orientation', 'Stages before 17 are not rotated yet. On, this preview is rotated upright for display. Off, it is shown as stored.', 'vOrient');
   // stages 1 to 3 are a mosaic (one colour sample per pixel): grey by default, tinted with the sample's CFA colour when this is on
   var optCfa = viewOpt('Show CFA colours', 'Before demosaicing each pixel holds one colour sample. Off, each sample is shown as grey. On, it is tinted with its color filter (red, green or blue).', 'vCfa');
-  var MOSAIC = { pre_linearization_operations: 1, linearization: 1, post_linearization_operations: 1 };
+  var MOSAIC = { raw_cfa: 1, pre_linearization_operations: 1, linearization: 1, post_linearization_operations: 1 };
   sHead.appendChild(sLab); sHead.appendChild(sTitle); sHead.appendChild(sOpts); sHead.appendChild(sRole); sHead.appendChild(navBtns);
   var sBox = el('div', 'd-strip__box'), sScroll = el('div', 'd-strip__scroll'), sGrid = el('div', 'd-cells');
   sGrid.setAttribute('role', 'radiogroup'); sGrid.setAttribute('aria-label', 'Stages of the ISP. Choose one to see the image after it');
   var cells = STAGES.map(function (s, i) {
-    var b = el('button', 'd-cell'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', 'Stage ' + s.n + ', ' + s.name);
+    var b = el('button', 'd-cell'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', s.raw ? s.name : 'Stage ' + s.n + ', ' + s.name);
     var box = el('span', 'd-cell__img'), cv = el('canvas'); cv.width = 180; cv.height = 120; box.appendChild(cv);
-    box.appendChild(el('span', 'd-cell__n', (s.n < 10 ? '0' : '') + s.n)); box.appendChild(el('span', 'd-cell__noop', 'No-op'));
+    if (!s.raw) box.appendChild(el('span', 'd-cell__n', (s.n < 10 ? '0' : '') + s.n)); box.appendChild(el('span', 'd-cell__noop', 'Stage excluded by this DNG'));
     b.appendChild(box); b.appendChild(el('span', 'd-cell__name', s.short));
     b.addEventListener('click', function (e) { if (pressTip) { pressTip = false; e.preventDefault(); return; } selectStage(i, true); });
     sGrid.appendChild(b); b._cv = cv; b._lib = s.lib; b.setAttribute('data-tip', stageTip(i)); return b;
@@ -158,8 +164,8 @@
   K.roving(cells, function (j) { selectStage(j, true); });
   /* the full definition of a stage: a tooltip on hover (after a short delay) and keyboard focus (ui.js), and on long press on touch */
   function stageTip(i) {
-    var s = STAGES[i], t = 'Stage ' + s.n + ', ' + s.name + '. ' + s.role + (s.lib === 'gamma_correction' ? '' : fusedNote(s));
-    return S.noop[s.lib] ? t + ' Not applied to this DNG (it has no metadata for this stage).' : t;
+    var s = STAGES[i], t = (s.raw ? s.name : 'Stage ' + s.n + ', ' + s.name) + '. ' + s.role + (s.lib === 'gamma_correction' ? '' : fusedNote(s));
+    return S.noop[s.lib] ? t + ' Stage excluded by this DNG, which has no metadata for it.' : t;
   }
   var pressT = 0, pressAt = null, pressTip = false;
   sGrid.addEventListener('pointerdown', function (e) {
@@ -219,7 +225,7 @@
   function editorHref() {
     var q = [];
     if (!S.file) q.push('scene=' + encodeURIComponent(D.scenes[S.scene].id));
-    q.push('stage=' + STAGES[S.stage].n);
+    if (!STAGES[S.stage].raw) q.push('stage=' + STAGES[S.stage].n);
     editorLink.href = editorBase + (editorBase.indexOf('?') < 0 ? '?' : '&') + q.join('&');
   }
 
@@ -262,7 +268,16 @@
     paneA.style.visibility = S.cmp === 'diff' ? 'hidden' : '';
     view.classList.toggle('is-pix', zp && zp.abs() >= 2);
     view.classList.toggle('is-zoomed', !!zp && zp.zoomed());
-    applyT();
+    applyT(); zoomNote();
+  }
+  function zoomNote() {
+    var s = sceneData(), bz = S.cmp !== 'off' && s && s.sizes && s.sizes[S.rid], show = false;
+    if (bz) {
+      var g = geo(), dpr = window.devicePixelRatio || 1;
+      show = g.fw * T.k * dpr > bz[0] * 1.05;
+      if (show) labZ.textContent = 'The ' + rinfo(S.rid).label + ' render is stored as a ' + bz[0] + ' pixel wide JPEG, so zooming in enlarges it and it looks softer than MOD-ISP';
+    }
+    labZ.hidden = !show; labZ.classList.toggle('is-left', S.cmp === 'side');
   }
   var lastZr = 1, hiTimer = 0;
   function curZr() {
@@ -277,7 +292,7 @@
       var r = view.getBoundingClientRect(), vw = view.clientWidth, x = cx - r.left;
       return { x: S.cmp === 'side' ? (x % (vw / 2)) - vw / 4 : x - vw / 2, y: cy - r.top - view.clientHeight / 2 };
     },
-    apply: function (k, x, y) { T.k = k; T.x = x; T.y = y; view.classList.toggle('is-pix', zp.abs() >= 2); view.classList.toggle('is-zoomed', zp.zoomed()); applyT(); },
+    apply: function (k, x, y) { T.k = k; T.x = x; T.y = y; view.classList.toggle('is-pix', zp.abs() >= 2); view.classList.toggle('is-zoomed', zp.zoomed()); applyT(); zoomNote(); },
     onSettle: function () { if (Math.abs(curZr() - lastZr) > 0.08) scheduleRender(); },
     canZoom: function () { return S.state === 'ready'; },
     keyFilter: function (e) { return !(S.cmp !== 'off' && /^[1-4]$/.test(e.key)); }
@@ -319,6 +334,7 @@
   function setCompare(mode, user, quiet) {
     if (mode !== 'off' && !canCompare()) return;
     var was = S.cmp;
+    if (mode !== 'off') { heatHide(); flipHide(); }
     if (mode !== 'off' && was === 'off') { S.prevStage = S.stage; if (S.stage !== FINAL) selectStage(FINAL, false, true); }
     S.cmp = mode;
     if (mode === 'off' && was !== 'off' && !quiet) { if (S.stage !== S.prevStage) selectStage(S.prevStage, false, true); }
@@ -382,7 +398,7 @@
     var hit = -1; (ev.keys || []).forEach(function (k) { var i = editStage(String(k)); if (i > S.stage && (hit < 0 || i < hit)) hit = i; });
     if (hit < 0) return;
     var c = STAGES[hit], v = STAGES[S.stage];
-    noteIdx = hit; noteTxt.textContent = 'Editing ' + c.short + ' (stage ' + c.n + '), but this view is stage ' + v.n + ', ' + v.short + ', which comes before it.';
+    noteIdx = hit; noteTxt.textContent = 'Editing ' + c.short + ' (' + stLab(c, true) + '), but this view is ' + (v.raw ? 'the raw data' : stLab(v, true) + ', ' + v.short) + ', which comes before it.';
     noteEl.hidden = false; noteEl.classList.add('is-on');
     clearTimeout(noteTimer); noteTimer = setTimeout(noteHide, 6000);
   }
@@ -395,7 +411,7 @@
   }
   function stageHeader(swap) {
     var s = STAGES[S.stage], cmp = S.cmp !== 'off';
-    sNum.textContent = cmp ? '' : 'Stage ' + s.n; sName.textContent = cmp ? '' : s.name;
+    sNum.textContent = cmp || s.raw ? '' : 'Stage ' + s.n; sName.textContent = cmp ? '' : s.name;
     sTitle.hidden = cmp;
     sRole.firstChild.nodeValue = cmp ? 'Compare shows the final output of MOD-ISP (stage ' + STAGES[FINAL].n + ').' : '';
     sNote.textContent = ''; sRole.classList.toggle('is-cmp', cmp); sRole.hidden = !cmp;     // the definition is in its tooltip
@@ -403,7 +419,7 @@
     optOrient.hidden = cmp || S.stage >= FINAL || !fileOrient();                              // before orientation (17), and only for a rotated file
     optCfa.hidden = cmp || !MOSAIC[s.lib];
     sOpts.hidden = optGamma.hidden && optOrient.hidden && optCfa.hidden;
-    sTitle.setAttribute('aria-label', cmp ? '' : 'Stage ' + s.n + ', ' + s.name);
+    sTitle.setAttribute('aria-label', cmp ? '' : s.raw ? s.name : 'Stage ' + s.n + ', ' + s.name);
     if (swap) { sHead.classList.remove('is-swap'); void sHead.offsetWidth; sHead.classList.add('is-swap'); }
     noteSync();
   }
@@ -413,7 +429,7 @@
   function markNoOps() {
     var n = L.noOps ? L.noOps() : {}, k = Object.keys(n).sort().join();
     if (k === S.noopKey) return; S.noopKey = k; S.noop = n;
-    cells.forEach(function (b, i) { var on = !!n[b._lib]; b.classList.toggle('is-noop', on); b.setAttribute('data-tip', stageTip(i)); b.setAttribute('aria-label', 'Stage ' + STAGES[i].n + ', ' + STAGES[i].name + (on ? ', no-op for this DNG' : '')); });
+    cells.forEach(function (b, i) { var on = !!n[b._lib]; b.classList.toggle('is-noop', on); b.setAttribute('data-tip', stageTip(i)); b.setAttribute('aria-label', (STAGES[i].raw ? STAGES[i].name : 'Stage ' + STAGES[i].n + ', ' + STAGES[i].name) + (on ? ', stage excluded by this DNG' : '')); });
     stageHeader(false);
   }
   function paintCells() { cells.forEach(function (b, i) { b.setAttribute('aria-checked', i === S.stage ? 'true' : 'false'); b.tabIndex = i === S.stage ? 0 : -1; }); }
@@ -423,13 +439,114 @@
     if (to != null) sScroll.scrollTo({ left: to, behavior: smooth && !reduce.matches ? 'smooth' : 'auto' });
   }
   function selectStage(i, user, quiet) {
+    heatHide();
+    if (user && S.cmp === 'off') flipNote(S.stage, i);
     if (user && S.cmp !== 'off') { S.prevStage = i; setCompare('off', false, true); }
     if (i !== S.stage) beginXfade();
     S.stage = i; paintCells(); editorHref(); if (!quiet || user) stageHeader(true); else stageHeader(false);
     if (user) { stripPinned = false; keepInView(cells[i], true); }
     scheduleRender();
-    if (user) announce('Stage ' + STAGES[i].n + ', ' + STAGES[i].name);
+    if (user) announce(STAGES[i].raw ? STAGES[i].name : 'Stage ' + STAGES[i].n + ', ' + STAGES[i].name);
   }
+
+  /* ---------------------------------------------------------------- difference between two stages
+     Only reachable this way: after a visitor flips between the same two stages a few times, a box above them offers a heat map of
+     what changed. Any stage click, compare, scene change or view option closes the map. */
+  var flips = [], flipMute = {}, flipPair = null;
+  var hp = el('div', 'd-hp hud-surface'), hpTxt = el('span', 'd-hp__t'), hpBtn = el('button', 'd-hp__b', 'Show difference'), hpX = el('button', 'd-hp__x');
+  hp.setAttribute('role', 'status'); hp.hidden = true; hpBtn.type = 'button'; hpX.type = 'button'; hpX.setAttribute('aria-label', 'Dismiss'); hpX.appendChild(icon('close'));
+  hp.appendChild(hpTxt); hp.appendChild(hpBtn); hp.appendChild(hpX); view.appendChild(hp);
+  var heatCv = el('canvas', 'd-heat'); heatCv.hidden = true; heatCv.setAttribute('role', 'img'); zA.appendChild(heatCv);
+  var heatKey = el('div', 'd-hk hud-surface'), hkTxt = el('span', 'd-hk__t'), hkLeg = el('span', 'd-hk__leg'), hkX = el('button', 'd-hp__x');
+  hkX.type = 'button'; hkX.setAttribute('aria-label', 'Close the difference map'); hkX.appendChild(icon('close'));
+  hkLeg.innerHTML = '<span>none</span><span class="d-hk__ramp"></span><span class="d-hk__max"></span>';
+  heatKey.appendChild(hkTxt); heatKey.appendChild(hkLeg); heatKey.appendChild(hkX); heatKey.hidden = true; view.appendChild(heatKey);
+  var HEAT = [[28, 40, 84], [56, 140, 150], [240, 226, 150]];     // same ramp as the gain maps in the Information tab
+
+  function flipNote(from, to) {
+    if (from === to || tourBusy()) return;
+    if (!flips.length || flips[flips.length - 1] !== from) flips = [from];
+    flips.push(to); if (flips.length > 4) flips.shift();
+    var f = flips, a = f[0], b = f[1];
+    if (f.length === 4 && a !== b && f[2] === a && f[3] === b && !flipMute[Math.min(a, b) + ':' + Math.max(a, b)]) { flipPair = [Math.min(a, b), Math.max(a, b)]; requestAnimationFrame(flipShow); }
+    else if (flipPair && (flipPair.indexOf(to) < 0)) flipHide();
+  }
+  /** Pixel size of a stage's view, read without drawing it (the view is put back to the stage on screen). */
+  function stageSize(i) {
+    var bk = L.backend; if (!bk || !bk.setView || !bk.imageSize) return null;
+    bk.setView(STAGES[i].lib, S.vOrient); var z = bk.imageSize();
+    return z && z[0] > 1 ? [z[0], z[1]] : null;
+  }
+  function flipShow() {
+    if (!flipPair || S.state !== 'ready' || S.cmp !== 'off') return;
+    var p = flipPair, x = STAGES[p[0]], y = STAGES[p[1]], za = stageSize(p[0]), zb = stageSize(p[1]);
+    stageSize(S.stage);
+    // Demosaicing, the crop and the orientation change the layout (mosaic to colour, size, rotation), so a pixel difference across
+    // them says little. A pair that goes through one of them is not offered, nor is a pair whose two views differ in size.
+    var LAYOUT = { demosaic: 1, default_crop: 1, orientation_flip: 1 };
+    for (var k = p[0] + 1; k <= p[1]; k++) if (LAYOUT[STAGES[k].lib]) { flipPair = null; return; }
+    if (!za || !zb || za[0] !== zb[0] || za[1] !== zb[1]) { flipPair = null; return; }
+    hpTxt.textContent = 'See what changes between ' + stLab(x, true) + ' and ' + stLab(y, true) + '?';
+    hp.hidden = false; hp.classList.add('is-on');
+  }
+  function flipHide(mute) {
+    if (mute && flipPair) flipMute[flipPair.join(':')] = true;      // offered once per pair and scene
+    flipPair = null; hp.hidden = true; hp.classList.remove('is-on');
+  }
+  function flipReset() { flips = []; flipMute = {}; flipHide(); heatHide(); }
+  hpX.addEventListener('click', function () { flipHide(true); });
+  hpBtn.addEventListener('click', function () { var p = flipPair; flipHide(true); if (p) heatShow(p[0], p[1]); });
+  hkX.addEventListener('click', function () { heatHide(); });
+
+  function heatHide() { if (heatCv.hidden && heatKey.hidden) return; heatCv.hidden = true; heatKey.hidden = true; heatCv.width = 1; heatCv.height = 1; }
+  /** Render both stages at the size on screen, read them back and draw |b - a| normalized, so the largest change is the top of the ramp. */
+  function heatShow(a, b) {
+    var bk = L.backend;
+    if (S.state !== 'ready' || S.cmp !== 'off' || !bk || !bk.hasImage) return;
+    var g = geo(), zr = curZr(), opts = { gamma: S.vGamma, orient: S.vOrient, cfa: S.vCfa }, gen = S.tok, tok = ++renderTok, A;
+    var live = function () { return tok === renderTok && gen === S.tok && S.cmp === 'off'; };
+    var grab = function () {
+      var w = Math.min(canvas.width, 1600), h = Math.max(1, Math.round(w * canvas.height / canvas.width)), c = el('canvas');
+      c.width = w; c.height = h; var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(canvas, 0, 0, w, h);
+      return x.getImageData(0, 0, w, h);
+    };
+    beginXfade();       // the snapshot covers the live canvas while the two stages are drawn into it
+    L.draw(STAGES[a].lib, g.fw * zr, g.fh * zr, opts).then(function () {
+      if (!live()) return null;
+      A = grab(); return L.draw(STAGES[b].lib, g.fw * zr, g.fh * zr, opts);
+    }).then(function (r) {
+      if (!r || !live()) return;
+      var B = grab();
+      ++renderTok; scheduleRender();      // put the stage on view back
+      if (B.width !== A.width || B.height !== A.height) { announce('These two stages have different sizes, so there is no difference map'); return; }
+      heatPaint(A, B, a, b);
+    }).catch(function () { scheduleRender(); });
+  }
+  function heatPaint(A, B, a, b) {
+    var n = A.width * A.height, d = new Float32Array(n), hist = new Uint32Array(1024), P = A.data, Q = B.data, i, j;
+    for (i = 0, j = 0; i < n; i++, j += 4) {
+      var v = (Math.abs(P[j] - Q[j]) + Math.abs(P[j + 1] - Q[j + 1]) + Math.abs(P[j + 2] - Q[j + 2])) / 3;
+      d[i] = v; hist[Math.min(1023, Math.floor(v * 4))]++;
+    }
+    // top of the scale: the 99.5th percentile, so a few extreme pixels don't wash out the rest
+    var lim = n * 0.995, acc = 0, top = 0;
+    for (i = 0; i < 1024; i++) { acc += hist[i]; if (acc >= lim) { top = (i + 1) / 4; break; } }
+    var x = STAGES[a], y = STAGES[b];
+    if (top < 0.5) { hkTxt.textContent = stLab(x) + ' and ' + stLab(y, true) + ' look the same for this file'; announce(hkTxt.textContent); hkLeg.hidden = true; heatKey.hidden = false; return; }
+    heatCv.width = A.width; heatCv.height = A.height;
+    var g = heatCv.getContext('2d'), out = g.createImageData(A.width, A.height), O = out.data;
+    for (i = 0, j = 0; i < n; i++, j += 4) {
+      var t = Math.min(1, d[i] / top), lo = t < 0.5 ? HEAT[0] : HEAT[1], hi = t < 0.5 ? HEAT[1] : HEAT[2], f = t < 0.5 ? t * 2 : t * 2 - 1;
+      O[j] = lo[0] + (hi[0] - lo[0]) * f; O[j + 1] = lo[1] + (hi[1] - lo[1]) * f; O[j + 2] = lo[2] + (hi[2] - lo[2]) * f; O[j + 3] = 255;
+    }
+    g.putImageData(out, 0, 0);
+    hkTxt.textContent = isMob() ? 'Change from ' + stLab(x, true) + ' to ' + stLab(y, true) : 'What changes from ' + (x.raw ? 'raw' : stLab(x, true) + ', ' + x.short) + ' to ' + stLab(y, true) + ', ' + y.short;
+    hkLeg.hidden = false; hkLeg.lastChild.textContent = Math.max(1, Math.round(top / 2.55)) + '% of full scale';
+    heatCv.setAttribute('aria-label', 'Difference map between ' + stLab(x, true) + ' and ' + stLab(y, true) + '. Brighter means a larger change.');
+    heatCv.hidden = false; heatKey.hidden = false;
+    announce('Showing what changes between ' + stLab(x, true) + ' and ' + stLab(y, true));
+  }
+
   function paintThumbs() {
     markNoOps();
     cells.forEach(function (b) {
@@ -1426,7 +1543,7 @@
     if (i === S.scene && !S.file && L.current && L.current.gallery === g.id && !o.force) { return Promise.resolve(); }
     closeAdvanced(false, true); if (S.cmp !== 'off') setCompare('off', false, true);
     upThumbFor = null;
-    var tok = ++S.tok; S.scene = i; S.file = null; S.up = -1; hideError(); paintTiles(); setChip(g.label);
+    var tok = ++S.tok; S.scene = i; S.file = null; S.up = -1; hideError(); paintTiles(); setChip(g.label); flipReset();
     tiles.forEach(function (b, n) { b.classList.toggle('is-loading', n === i); });
     var hadImage = !canvas.hidden;
     if (!hadImage) showState('Opening ' + g.label, 'Reading the file', 0, true); else beginXfade();
@@ -1472,7 +1589,7 @@
     }
     if (S.file === file.name && S.up >= 0 && sameFile(uploads[S.up].file, file)) return;
     closeAdvanced(false, true); if (S.cmp !== 'off') setCompare('off', false, true);
-    var tok = ++S.tok;
+    var tok = ++S.tok; flipReset();
     upWrap.classList.add('is-active', 'is-loading'); upLabel.textContent = truncName(file.name, 22); thumbsEl.classList.add('is-quiet');
     tiles.forEach(function (b) { b.setAttribute('aria-checked', 'false'); }); uploads.forEach(function (u) { u.tile.setAttribute('aria-checked', 'false'); });
     beginXfade(); showState('Opening ' + file.name, 'Starting', 0, true);

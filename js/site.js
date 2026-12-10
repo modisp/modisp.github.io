@@ -69,4 +69,21 @@
       try { if (document.execCommand('copy')) done(); } catch (e) {}
     }
   });
+
+  // pip install pill: copies the command
+  var pip = $('pip-copy'), pipLive = $('pip-live'), pipTimer;
+  if (pip) pip.addEventListener('click', function () {
+    var cmd = 'pip install modisp';
+    var done = function () {
+      pip.classList.add('is-done'); pipLive.textContent = 'Copied ' + cmd;
+      clearTimeout(pipTimer); pipTimer = setTimeout(function () { pip.classList.remove('is-done'); pipLive.textContent = ''; }, 1800);
+    };
+    var legacy = function () {
+      var t = document.createElement('textarea'); t.value = cmd; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select();
+      try { if (document.execCommand('copy')) done(); } catch (e) {}
+      t.remove();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(cmd).then(done, legacy);
+    else legacy();
+  });
 })();

@@ -46,54 +46,6 @@ window.MODISP_SCENES = {
    }
   },
   {
-   "id": "iphone16_night",
-   "label": "Apple iPhone 16 Pro Max",
-   "thumb": "assets/compare/iphone16_night/thumb.jpg",
-   "renders": {
-    "dng_sdk": "assets/compare/iphone16_night/dng_sdk.jpg",
-    "rawpy": "assets/compare/iphone16_night/rawpy.jpg",
-    "darktable": "assets/compare/iphone16_night/darktable.jpg"
-   },
-   "sizes": {
-    "dng_sdk": [
-     1200,
-     1600
-    ],
-    "rawpy": [
-     1200,
-     1600
-    ],
-    "darktable": [
-     1200,
-     1600
-    ]
-   }
-  },
-  {
-   "id": "flower",
-   "label": "Sony ILCE-7RM4",
-   "thumb": "assets/compare/flower/thumb.jpg",
-   "renders": {
-    "dng_sdk": "assets/compare/flower/dng_sdk.jpg",
-    "rawpy": "assets/compare/flower/rawpy.jpg",
-    "darktable": "assets/compare/flower/darktable.jpg"
-   },
-   "sizes": {
-    "dng_sdk": [
-     1600,
-     1067
-    ],
-    "rawpy": [
-     1600,
-     1067
-    ],
-    "darktable": [
-     1600,
-     1067
-    ]
-   }
-  },
-  {
    "id": "pixel8pro",
    "label": "Google Pixel 8 Pro",
    "thumb": "assets/compare/pixel8pro/thumb.jpg",
@@ -138,6 +90,30 @@ window.MODISP_SCENES = {
     "darktable": [
      1600,
      1185
+    ]
+   }
+  },
+  {
+   "id": "flower",
+   "label": "Sony ILCE-7RM4",
+   "thumb": "assets/compare/flower/thumb.jpg",
+   "renders": {
+    "dng_sdk": "assets/compare/flower/dng_sdk.jpg",
+    "rawpy": "assets/compare/flower/rawpy.jpg",
+    "darktable": "assets/compare/flower/darktable.jpg"
+   },
+   "sizes": {
+    "dng_sdk": [
+     1600,
+     1067
+    ],
+    "rawpy": [
+     1600,
+     1067
+    ],
+    "darktable": [
+     1600,
+     1067
     ]
    }
   },
@@ -234,25 +210,6 @@ window.MODISP_SCENES = {
     "darktable": [
      1600,
      1067
-    ]
-   }
-  },
-  {
-   "id": "indigo_halloween",
-   "label": "Apple iPhone 15 Plus",
-   "thumb": "assets/compare/indigo_halloween/thumb.jpg",
-   "renders": {
-    "dng_sdk": "assets/compare/indigo_halloween/dng_sdk.jpg",
-    "rawpy": "assets/compare/indigo_halloween/rawpy.jpg"
-   },
-   "sizes": {
-    "dng_sdk": [
-     1600,
-     1200
-    ],
-    "rawpy": [
-     1600,
-     1200
     ]
    }
   },

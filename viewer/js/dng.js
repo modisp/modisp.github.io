@@ -544,6 +544,7 @@ function ModispDNGLib(D, Opcodes) {
             const ch = ctx.kind === 'cfa' ? 1 : 3;
             res = { r0, c0, rows: y1 - y0, cols: n, ch, data: isFloat ? new Float32Array((y1 - y0) * n * ch) : new Uint16Array((y1 - y0) * n * ch) };
             if (keep) { res.raw = new Uint16Array((y1 - y0) * n); res.lin = new Uint16Array((y1 - y0) * n); }
+            if (keep && rawBuf) res.raw1 = new Uint16Array((y1 - y0) * n);      // raw after OpcodeList1, for the stage-1 view
         } else {
             // output blocks touched by this segment (inside the binned crop)
             const by0 = Math.max(0, Math.floor((r0 - crop.y) / d)), by1 = Math.min(ctx.outH - 1, Math.floor((y1 - 1 - A.t - crop.y) / d));
@@ -552,8 +553,11 @@ function ModispDNGLib(D, Opcodes) {
             res = { by0, bx0, brows: by1 - by0 + 1, bcols: bx1 - bx0 + 1 };
             res.sums = new Float32Array(res.brows * res.bcols * ctx.nc);
             // binned mosaic: per block, the sum of the raw (after OpcodeList1) and linearized (before OpcodeList2) samples of the
-            // block's own CFA colour, color(block row, block col)
-            if (ctx.keepBinned && s instanceof Uint16Array) { res.rs = new Float32Array(res.brows * res.bcols); res.ls = new Float32Array(res.brows * res.bcols); }
+            // block's own CFA colour, color(block row, block col); with OpcodeList1 point ops also the raw sum before them (rs0)
+            if (ctx.keepBinned && s instanceof Uint16Array) {
+                res.rs = new Float32Array(res.brows * res.bcols); res.ls = new Float32Array(res.brows * res.bcols);
+                if (rawBuf) res.rs0 = new Float32Array(res.brows * res.bcols);
+            }
         }
         for (let y = y0; y < y1; y++) {
             const ar = y - A.t;
@@ -574,6 +578,11 @@ function ModispDNGLib(D, Opcodes) {
                     for (let i = 0, m = n * spp; i < m; i++) rawBuf[i] = s[sRow + i];
                     ctx.apply1(ar, rawBuf, c0, n, spp, isFloat);
                     src = rawBuf; sb = 0;
+                    if (res.raw1) {
+                        const o = (ar - r0) * n;
+                        if (spp === 1) res.raw1.set(rawBuf.subarray(0, n), o);
+                        else for (let x = 0; x < n; x++) res.raw1[o + x] = rawBuf[x * spp];
+                    }
                 }
                 for (let x = 0; x < n; x++) for (let p = 0; p < spp; p++) {
                     const v = src[sb + x * spp + p];
@@ -594,6 +603,7 @@ function ModispDNGLib(D, Opcodes) {
                     if (color(ar, ac) !== color(oy, ox)) continue;
                     const o = (oy - res.by0) * res.bcols + ox - res.bx0, bi = (ac - c0) * spp;
                     res.rs[o] += src[sb + bi]; res.ls[o] += rowBuf[bi];
+                    if (res.rs0) res.rs0[o] += s[sRow + bi];
                 }
             }
             if (ctx.apply2) ctx.apply2(ar, rowBuf, c0, n, spp, isFloat);
@@ -732,7 +742,7 @@ function ModispDNGLib(D, Opcodes) {
         let segs = segments(dng).filter(sg => Math.max(sg.y, A.t) < Math.min(sg.y + sg.h, A.b) && Math.max(sg.x, A.l) < Math.min(sg.x + sg.w, A.r));
         const pool = options.pool && segs.length ? options.pool : null;
         if (pool) segs = splitSegments(meta, segs, pool.size);
-        let out = null, sums = null, rawFull = null, linFull = null, rsAll = null, lsAll = null;
+        let out = null, sums = null, rawFull = null, linFull = null, rsAll = null, lsAll = null, raw1Full = null, rs0All = null;
         if (d === 1) out = isFloat ? new Float32Array(aw * ah * (kind === 'cfa' ? 1 : 3)) : new Uint16Array(aw * ah * (kind === 'cfa' ? 1 : 3));
         else sums = new Float32Array(outW * outH * ctx.nc);
         if (ctx.keepBinned) { rsAll = new Float32Array(outW * outH); lsAll = new Float32Array(outW * outH); }
@@ -746,16 +756,18 @@ function ModispDNGLib(D, Opcodes) {
             if (d === 1) {
                 if (res.r0 === 0 && res.c0 === 0 && res.rows === ah && res.cols === aw && res.data.length === out.length) {      // one segment = whole image: no copy
                     out = res.data;
-                    if (res.raw) { rawFull = res.raw; linFull = res.lin; }
+                    if (res.raw) { rawFull = res.raw; linFull = res.lin; raw1Full = res.raw1 || null; }
                     return;
                 }
                 const rowLen = res.cols * res.ch;
                 for (let r = 0; r < res.rows; r++)
                     out.set(res.data.subarray(r * rowLen, (r + 1) * rowLen), ((res.r0 + r) * aw + res.c0) * res.ch);
+                if (res.raw1 && !raw1Full) raw1Full = new Uint16Array(aw * ah);
                 if (res.raw) for (let r = 0; r < res.rows; r++) {
                     const so = r * res.cols, o = (res.r0 + r) * aw + res.c0;
                     rawFull.set(res.raw.subarray(so, so + res.cols), o);
                     linFull.set(res.lin.subarray(so, so + res.cols), o);
+                    if (res.raw1) raw1Full.set(res.raw1.subarray(so, so + res.cols), o);
                 }
             } else {
                 const nc = ctx.nc;
@@ -766,6 +778,7 @@ function ModispDNGLib(D, Opcodes) {
                 if (res.rs && rsAll) for (let r = 0; r < res.brows; r++) {
                     const o = (res.by0 + r) * outW + res.bx0, so = r * res.bcols;
                     for (let i = 0; i < res.bcols; i++) { rsAll[o + i] += res.rs[so + i]; lsAll[o + i] += res.ls[so + i]; }
+                    if (res.rs0) { if (!rs0All) rs0All = new Float32Array(outW * outH); for (let i = 0; i < res.bcols; i++) rs0All[o + i] += res.rs0[so + i]; }
                 }
             }
         };
@@ -811,12 +824,16 @@ function ModispDNGLib(D, Opcodes) {
                 await Promise.all(tasks);
             } else out = normalizeBins(ctx, sums, 0, outH);
             sums = null;
-            if (rsAll) { rawFull = mosaicBins(ctx, rsAll); linFull = mosaicBins(ctx, lsAll); rsAll = lsAll = null; }
+            if (rsAll) {
+                linFull = mosaicBins(ctx, lsAll);
+                if (rs0All) { raw1Full = mosaicBins(ctx, rsAll); rawFull = mosaicBins(ctx, rs0All); } else rawFull = mosaicBins(ctx, rsAll);
+                rsAll = lsAll = rs0All = null;
+            }
         }
         onProgress(1);
         return { kind, channels: d === 1 ? (kind === 'cfa' ? 1 : 3) : ctx.nc, float: isFloat, width: outW, height: outH, data: out, origin: d === 1 ? { x: 0, y: 0 } : { x: crop.x, y: crop.y },
                  crop, scale: d, badPixels: badSorted ? badSorted.length : 0,
-                 pre: ctx.keepStages ? { raw: rawFull, lin: linFull, bad: badSorted } : rawFull ? { raw: rawFull, lin: linFull, bad: null, binned: d } : null,
+                 pre: ctx.keepStages ? { raw: rawFull, raw1: raw1Full, lin: linFull, bad: badSorted } : rawFull ? { raw: rawFull, raw1: raw1Full, lin: linFull, bad: null, binned: d } : null,
                  preReason: ctx.keepStages || rawFull ? null : preReason || 'binned 1/' + d + ': the mosaic is not kept' };
     }
 

@@ -551,10 +551,27 @@ vec3 preTap(ivec2 p) {
     vec2 base = area ? ctr * k : ctr + vec2(u_cropOrigin);
     vec3 acc = vec3(0.0), w = vec3(0.0);
     int src = area ? 23 : u_tap;
-    for (int j = 0; j < min(n, 4); j++) for (int i = 0; i < min(n, 4); i++) {
-        ivec2 t = ivec2(floor(base + (vec2(i, j) + 0.5) * st / float(n)));
-        vec3 tint = u_cfaColor ? cfaTint(clamp(t, ivec2(0), u_rawSize - 1)) : vec3(1.0);
-        acc += tint * preValue(src, t); w += tint;
+    if (u_cfaDim == ivec2(2) && max(st.x, st.y) > 1.01) {
+        // Bayer view smaller than the sensor: draw a Bayer mosaic at the view's own resolution. This pixel takes the CFA
+        // colour of its screen pixel's 2 x 2 phase, and its value is the mean of that colour's samples under the footprint (whole 2 x 2
+        // blocks, up to 4 x 4 of them). Averaging all colours over a footprint that does not line up with the pattern
+        // beats against it and draws large blocks.
+        ivec2 f = ivec2(gl_FragCoord.xy), ph = ivec2(f.x & 1, f.y & 1), s0 = max(ivec2(floor(base * 0.5)) * 2, ivec2(0));
+        vec2 m = max(vec2(1.0), ceil((base + st - vec2(s0)) * 0.5));
+        ivec2 nb = clamp(ivec2(m), ivec2(1), ivec2(4));
+        float v = 0.0;
+        for (int j = 0; j < 4; j++) { if (j >= nb.y) break; for (int i = 0; i < 4; i++) { if (i >= nb.x) break;
+            v += preValue(src, s0 + ph + 2 * ivec2(floor((vec2(i, j) + 0.5) * m / vec2(nb))));
+        } }
+        v /= float(nb.x * nb.y);
+        vec3 tint = u_cfaColor ? cfaTint(s0 + ph) : vec3(1.0);
+        acc = tint * v; w = tint;
+    } else {
+        for (int j = 0; j < min(n, 4); j++) for (int i = 0; i < min(n, 4); i++) {
+            ivec2 t = ivec2(floor(base + (vec2(i, j) + 0.5) * st / float(n)));
+            vec3 tint = u_cfaColor ? cfaTint(clamp(t, ivec2(0), u_rawSize - 1)) : vec3(1.0);
+            acc += tint * preValue(src, t); w += tint;
+        }
     }
     vec3 c = acc / max(w, vec3(1.0e-6));
     if (area) {
@@ -986,9 +1003,10 @@ void main() {        // prepass: stage 3 with the ops before the warp, at stage 
             const pre = st.pre, A = meta.active, aw = A.r - A.l, ah = A.b - A.t;
             // OpcodeList1 runs on the raw values before linearization: its bad pixel repairs go into both the stage-1 view (raw)
             // and the stage-2 view (linearized). A binned mosaic (phones) has no repairs.
-            let r1 = null, l1 = null;
+            // pre.raw1 is the raw after OpcodeList1's point ops (MapTable, GainMap...), kept only when the list has them
+            let r1 = pre.raw1 || null, l1 = null;
             if (pre.bad && pre.bad.length) {
-                r1 = pre.raw.slice(); l1 = pre.lin.slice();
+                r1 = (pre.raw1 || pre.raw).slice(); l1 = pre.lin.slice();
                 Opcodes.repairBadPixels(r1, aw, ah, pre.bad, DNG.cfaColorFn(meta));
                 Opcodes.repairBadPixels(l1, aw, ah, pre.bad, DNG.cfaColorFn(meta));
             }

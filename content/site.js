@@ -9,7 +9,7 @@ window.MODISP_SITE = {
     1
    ],
    "equal": true,
-   "url": ""
+   "url": "https://github.com/KaranpreetRaja"
   },
   {
    "name": "SaiKiran Tedla",
@@ -17,7 +17,7 @@ window.MODISP_SITE = {
     2
    ],
    "equal": true,
-   "url": ""
+   "url": "https://tedlasai.github.io/"
   },
   {
    "name": "Michael S. Brown",
@@ -25,7 +25,7 @@ window.MODISP_SITE = {
     1
    ],
    "equal": false,
-   "url": ""
+   "url": "https://www.eecs.yorku.ca/~mbrown/"
   }
  ],
  "affiliations": [
@@ -44,5 +44,5 @@ window.MODISP_SITE = {
  "viewerBase": "viewer/",
  "_viewerBase_note": "Folder the demo loads the viewer scripts from. The public site uses \"viewer/\"; local development points at the editor project.",
  "_links_note": "Code and Paper are placeholders. Replace codeUrl and paperUrl when the real links exist, then run tools/build_manifests.",
- "_authors_note": "Author url is a placeholder. Leave empty to render href=\"#\" (data-placeholder); set a real URL to open it in a new tab."
+ "_authors_note": "Author url opens in a new tab. Leave empty to render href=\"#\" (data-placeholder)."
 };

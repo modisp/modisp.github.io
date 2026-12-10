@@ -92,7 +92,7 @@
     if (tags.length) col.blocks.push(chips('Matrices in file', tags));
 
     /* ---- Profile data (look and tone) */
-    var pro = group('Profile and opcodes');
+    var pro = group('Profile');
     var hs = m ? m.hueSatMap1 : null, lk = m ? m.lookTable : null, tc = m && m.toneCurve;
     if (hs) row(pro, 'HueSatMap', hs.hues + ' × ' + hs.sats + ' × ' + hs.vals, (m.hueSatMap2 ? '2 tables' : '') + (m.hueSatMap2 && m.hueSatEncoding ? ', ' : '') + (m.hueSatEncoding ? 'sRGB gamma' : '') || null);
     else if (!m) { var hd = fv(fm, 'hue_sat_map.dims'); if (hd && hd !== 'none') row(pro, 'HueSatMap', hd.replace(/,.*$/, '')); }
@@ -102,10 +102,11 @@
     if (m && m.pgtm) row(pro, 'GainTableMap', m.pgtm.pointsV + ' × ' + m.pgtm.pointsH + ' × ' + m.pgtm.pointsN);
     else if (!m && fm && fm.pgtm) row(pro, 'GainTableMap', fm.pgtm);
     if (m && m.rgbTables && m.rgbTables.tables) row(pro, 'RGBTables', m.rgbTables.tables.length + (m.rgbTables.tables.length === 1 ? ' table' : ' tables'));
-    var ops = fm && fm.opcodes;
-    [[1, 'OpcodeList1'], [2, 'OpcodeList2'], [3, 'OpcodeList3']].forEach(function (p) {
+    /* ---- Opcodes: one entry per opcode, with a sentence and, where it helps, a picture of what it does */
+    var ops = fm && fm.opcodes, opg = group('Opcodes');
+    [[1, 'OpcodeList1, before linearization (stage 1)'], [2, 'OpcodeList2, after linearization (stage 3)'], [3, 'OpcodeList3, after demosaicing (stage 5)']].forEach(function (p) {
       var l = ops && ops[p[0]];
-      if (l && l.length) pro.blocks.push(chips(p[1] + ' (' + l.length + ')', l.map(function (o) { return (o.name || 'Opcode') + (o.optional ? ' (optional)' : ''); }), true));
+      if (l && l.length) opg.blocks.push(opList(p[1], l, m));
     });
     /* ---- This render: what the demo did with the file */
     var rn = group('This render');
@@ -145,6 +146,118 @@
     sw.setAttribute('aria-hidden', 'true');
     box.appendChild(sw); box.appendChild(el('span', null, [0, 1, 2].map(function (i) { return (+a[i]).toFixed(3); }).join(' ')));
     return box;
+  }
+
+  /* ---- opcodes */
+  var NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, at) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); return e; }
+  // image size the opcode coordinates refer to: the active area, else the raw size
+  function frame(m) {
+    var A = m && m.active; if (A && A.r > A.l && A.b > A.t) return [A.r - A.l, A.b - A.t];
+    return m && m.width > 0 && m.height > 0 ? [m.width, m.height] : [3, 2];
+  }
+  function rFar(W, H, cx, cy) { var X = cx * W, Y = cy * H; return Math.max(Math.hypot(X, Y), Math.hypot(W - X, Y), Math.hypot(X, H - Y), Math.hypot(W - X, H - Y)) || 1; }
+  function poly(kr, x) { var p = 0; for (var j = kr.length - 1; j >= 0; j--) p = kr[j] + x * p; return p; }
+  function warpRatio(set, rec) { var lo = set.valid ? set.valid[0] : 0, hi = set.valid ? set.valid[1] : 1; return function (r) { var v = poly(set.kr, Math.min(hi, Math.max(lo, r))); return rec ? 1 / v : v; }; }
+  function px(v) { return v < 10 ? v.toFixed(1) : String(Math.round(v)); }
+  var RAMP = [[28, 40, 84], [56, 140, 150], [240, 226, 150]];
+  function ramp(t) { t = Math.min(1, Math.max(0, t)); var a = t < 0.5 ? RAMP[0] : RAMP[1], b = t < 0.5 ? RAMP[1] : RAMP[2], f = t < 0.5 ? t * 2 : (t - 0.5) * 2; return [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * f); }); }
+  /** Heat map of gain(u, v) over the frame (u, v in 0..1), with the range under it. */
+  function heat(W, H, gain) {
+    var cw = 96, ch = Math.max(24, Math.round(96 * H / W)), c = document.createElement('canvas'); c.width = cw; c.height = ch; c.className = 'di-op__heat';
+    var g = new Float32Array(cw * ch), lo = Infinity, hi = -Infinity;
+    for (var y = 0; y < ch; y++) for (var x = 0; x < cw; x++) { var v = gain((x + 0.5) / cw, (y + 0.5) / ch); g[y * cw + x] = v; if (v < lo) lo = v; if (v > hi) hi = v; }
+    var cx = c.getContext('2d'), im = cx.createImageData(cw, ch);
+    for (var i = 0; i < g.length; i++) { var col = ramp(hi - lo > 1e-6 ? (g[i] - lo) / (hi - lo) : 0.5); im.data[4 * i] = col[0]; im.data[4 * i + 1] = col[1]; im.data[4 * i + 2] = col[2]; im.data[4 * i + 3] = 255; }
+    cx.putImageData(im, 0, 0);
+    c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Gain over the frame, from ' + lo.toFixed(2) + ' to ' + hi.toFixed(2));
+    var f = el('figure', 'di-op__fig'); f.appendChild(c);
+    var leg = el('figcaption', 'di-op__leg'); var sw = el('span', 'di-op__ramp'); leg.appendChild(el('span', null, '×' + lo.toFixed(2))); leg.appendChild(sw); leg.appendChild(el('span', null, '×' + hi.toFixed(2)));
+    f.appendChild(leg); return { fig: f, lo: lo, hi: hi };
+  }
+  /** The warp drawn as the grid it samples from: straight lines in the output come from these curves in the camera image. */
+  function warpFig(p, W, H) {
+    var sets = p.sets, rmax = rFar(W, H, p.cx, p.cy), N = 101, disp = sets.map(function (st) {
+      var f = warpRatio(st, p.reciprocal), mx = 0; for (var i = 0; i < N; i++) { var r = i / (N - 1); mx = Math.max(mx, Math.abs(r * (f(r) - 1))); } return mx * rmax; });
+    var main = sets[Math.min(1, sets.length - 1)], f = warpRatio(main, p.reciprocal), dmax = disp[Math.min(1, sets.length - 1)];
+    var ex = dmax > 0.05 ? Math.max(1, Math.round(0.06 * rmax / dmax)) : 1;
+    var SW = 240, SH = Math.round(240 * H / W), X = p.cx * W, Y = p.cy * H;
+    var svg = svgEl('svg', { viewBox: '-6 -6 ' + (SW + 12) + ' ' + (SH + 12), class: 'di-op__warp', role: 'img', 'aria-label': 'Lens distortion grid' });
+    function pt(u, v) { var dx = u * W - X, dy = v * H - Y, r = Math.hypot(dx, dy) / rmax, k = 1 + (f(r) - 1) * ex; return ((X + dx * k) / W * SW).toFixed(1) + ',' + ((Y + dy * k) / H * SH).toFixed(1); }
+    svg.appendChild(svgEl('rect', { x: 0, y: 0, width: SW, height: SH, class: 'di-op__frame' }));
+    for (var a = 0; a <= 8; a++) {
+      var vl = [], hl = [];
+      for (var b = 0; b <= 24; b++) { vl.push(pt(a / 8, b / 24)); hl.push(pt(b / 24, a / 8)); }
+      svg.appendChild(svgEl('polyline', { points: vl.join(' '), class: 'di-op__grid' }));
+      svg.appendChild(svgEl('polyline', { points: hl.join(' '), class: 'di-op__grid' }));
+    }
+    var fig = el('figure', 'di-op__fig'); fig.appendChild(svg);
+    if (ex > 1) fig.appendChild(el('figcaption', 'di-op__leg', 'Distortion drawn ' + ex + ' times larger'));
+    var spread = sets.length >= 3 ? Math.abs(disp[0] - disp[2]) : 0;
+    return { fig: dmax >= 0.5 ? fig : null, dmax: Math.max.apply(null, disp), spread: spread, planes: sets.length };
+  }
+  var SAY = {
+    WarpRectilinear: 'Corrects lens distortion by moving pixels along lines from the optical centre.',
+    WarpRectilinear2: 'Corrects lens distortion by moving pixels along lines from the optical centre.',
+    WarpFisheye: 'Maps a fisheye lens image to a rectilinear one.',
+    FixVignetteRadial: 'Brightens the image towards the edges to undo lens vignetting.',
+    GainMap: 'Multiplies each pixel by a smoothly varying gain, usually to flatten lens shading.',
+    FixBadPixelsConstant: 'Replaces pixels the camera marked as defective with an average of their neighbours.',
+    FixBadPixelsList: 'Replaces a listed set of defective pixels with an average of their neighbours.',
+    TrimBounds: 'Trims the image to a smaller rectangle.',
+    MapTable: 'Remaps pixel values through a lookup table.',
+    MapPolynomial: 'Remaps pixel values through a polynomial.',
+    DeltaPerRow: 'Adds a per-row offset, for example to remove banding.', DeltaPerColumn: 'Adds a per-column offset, for example to remove banding.',
+    ScalePerRow: 'Scales each row by its own factor.', ScalePerColumn: 'Scales each column by its own factor.'
+  };
+  function opList(label, list, m) {
+    var b = el('div', 'di-ops'); b.appendChild(el('div', 'di-tags__label', label));
+    var WH = frame(m), W = WH[0], H = WH[1];
+    list.forEach(function (o) {
+      var row = el('div', 'di-op'), head = el('div', 'di-op__head');
+      head.appendChild(el('span', 'di-chip', o.name || 'Opcode'));
+      if (o.applied === false) head.appendChild(el('span', 'di-note', 'not applied here'));
+      row.appendChild(head);
+      var say = [SAY[o.name] || ''], fig = null, p = o.params;
+      try {
+        if (p && (o.name === 'WarpRectilinear' || o.name === 'WarpRectilinear2') && p.sets && p.sets.length) {
+          var w = warpFig(p, W, H); fig = w.fig;
+          if (w.dmax < 0.05) say.push('In this file it moves pixels by less than 0.1 px, too little to see.');
+          else if (w.dmax < 0.5) say.push('In this file it moves pixels by at most ' + px(w.dmax) + ' px, too little to see.');
+          else say.push('In this file it moves pixels by up to ' + px(w.dmax) + ' px at the edges.');
+          if (w.planes >= 3 && w.spread >= 0.5) say.push('Red and blue move by different amounts (up to ' + px(w.spread) + ' px apart), which removes colour fringes.');
+        } else if (p && o.name === 'FixVignetteRadial' && p.k) {
+          var rm = rFar(W, H, p.cx, p.cy), h = heat(W, H, function (u, v) { var r2 = (Math.pow(u * W - p.cx * W, 2) + Math.pow(v * H - p.cy * H, 2)) / (rm * rm); return 1 + r2 * (p.k[0] + r2 * (p.k[1] + r2 * (p.k[2] + r2 * (p.k[3] + r2 * p.k[4])))); });
+          fig = h.fig; say.push('In this file the corners get up to ' + Math.round((h.hi - 1) * 100) + '% brighter.');
+        } else if (p && o.name === 'GainMap' && p.gains && p.pointsV > 0 && p.pointsH > 0) {
+          var a = p.area || {}, aT = (a.top || 0) / H, aL = (a.left || 0) / W, aB = a.bottom > 0 ? a.bottom / H : 1, aR = a.right > 0 ? a.right / W : 1, mp = p.mapPlanes || 1;
+          var hg = heat(W, H, function (u, v) {
+            var gv = ((v - aT) / Math.max(1e-6, aB - aT) - p.originV) / (p.spacingV || 1), gh = ((u - aL) / Math.max(1e-6, aR - aL) - p.originH) / (p.spacingH || 1);
+            gv = Math.min(p.pointsV - 1, Math.max(0, gv)); gh = Math.min(p.pointsH - 1, Math.max(0, gh));
+            var y0 = Math.floor(gv), x0 = Math.floor(gh), y1 = Math.min(p.pointsV - 1, y0 + 1), x1 = Math.min(p.pointsH - 1, x0 + 1), fy = gv - y0, fx = gh - x0;
+            var G = function (yy, xx) { return p.gains[(yy * p.pointsH + xx) * mp]; };
+            return (G(y0, x0) * (1 - fx) + G(y0, x1) * fx) * (1 - fy) + (G(y1, x0) * (1 - fx) + G(y1, x1) * fx) * fy;
+          });
+          fig = hg.fig;
+          var who = a.rowPitch === 2 && a.colPitch === 2 && m && m.isCFA ? ' on the ' + cfaName(m, a.top, a.left) + ' samples' : '';
+          say.push('In this file the gain runs from ×' + hg.lo.toFixed(2) + ' to ×' + hg.hi.toFixed(2) + who + '.');
+        } else if (p && o.name === 'FixBadPixelsList') {
+          say.push('This file lists ' + p.points.length + ' pixel' + (p.points.length === 1 ? '' : 's') + (p.rects.length ? ' and ' + p.rects.length + ' rectangle' + (p.rects.length === 1 ? '' : 's') : '') + '.');
+        } else if (p && o.name === 'FixBadPixelsConstant') {
+          say.push('Pixels with the value ' + p.constant + ' are treated as defective.');
+        }
+      } catch (e) { fig = null; }
+      row.appendChild(el('p', 'di-op__say', say.filter(Boolean).join(' ')));
+      if (fig) row.appendChild(fig);
+      b.appendChild(row);
+    });
+    return b;
+  }
+  function cfaName(m, top, left) {
+    var pat = arr(m.cfaPattern), rep = m.cfaRepeat && m.cfaRepeat.length === 2 ? m.cfaRepeat : [2, 2], pc = arr(m.cfaPlaneColor) || [0, 1, 2];
+    if (!pat) return 'matching';
+    var A = m.active || { t: 0, l: 0 }, i = pat[((top + (A.t || 0)) % rep[0]) * rep[1] + ((left + (A.l || 0)) % rep[1])];
+    return ({ R: 'red', G: 'green', B: 'blue' })[CFA_LETTER[pc[i] != null ? pc[i] : i]] || 'matching';
   }
 
   function chips(label, names, mono) {

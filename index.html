@@ -28,6 +28,14 @@
 <link rel="stylesheet" href="css/demo-info.css">
 <link rel="stylesheet" href="css/library.css">
 <link rel="stylesheet" href="css/figure-compare.css">
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JN312MQL4C"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-JN312MQL4C');
+</script>
 </head>
 <body>
 
@@ -61,9 +69,9 @@
 <header class="head" id="top">
   <h1 id="site-title">MOD-ISP: A Modular, Open, and Differentiable Image Signal Processor</h1>
   <ul class="authors" id="site-authors">
-    <li><a class="author" href="#" data-placeholder>Karanpreet Raja</a><sup>1</sup><sup>*</sup></li>
-    <li><a class="author" href="#" data-placeholder>SaiKiran Tedla</a><sup>2</sup><sup>*</sup></li>
-    <li><a class="author" href="#" data-placeholder>Michael S. Brown</a><sup>1</sup></li>
+    <li><a class="author" href="https://github.com/KaranpreetRaja" target="_blank" rel="noopener">Karanpreet Raja</a><sup>1</sup><sup>*</sup></li>
+    <li><a class="author" href="https://tedlasai.github.io/" target="_blank" rel="noopener">SaiKiran Tedla</a><sup>2</sup><sup>*</sup></li>
+    <li><a class="author" href="https://www.eecs.yorku.ca/~mbrown/" target="_blank" rel="noopener">Michael S. Brown</a><sup>1</sup></li>
   </ul>
   <p class="affils" id="site-affils">
     <span><sup>1</sup> York University</span>
@@ -74,6 +82,7 @@
   <div class="links" id="site-links">
     <a class="pill" href="https://github.com/KaranpreetRaja/modisp" data-link="codeUrl"><svg class="pill__icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.88.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.08-1.88 3.76-3.66 3.96.29.25.54.74.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 .2z"/></svg><span>Code</span></a>
     <a class="pill" href="https://google.com" data-link="paperUrl"><svg class="pill__icon" aria-hidden="true" focusable="false" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2h6.2L14 5.3V15a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M10.5 2v3.5H14"/><path d="M6 9h6M6 11.6h6M6 14h3.4"/></svg><span>Paper</span></a>
+    <button class="pill pill--pip" type="button" id="pip-copy" aria-label="Copy install command: pip install modisp"><span class="pill__d" aria-hidden="true">$</span><span>pip install modisp</span><svg class="pill__icon pill__cp" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><svg class="pill__icon pill__ok" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><span class="sr-only" id="pip-live" role="status" aria-live="polite"></span>
     <a class="pill pill--logo" href="#cite" data-bibtex aria-label="BibTeX" title="BibTeX"><svg class="pill__logo" aria-hidden="true" focusable="false" viewBox="0 0 4132 908" fill="currentColor"><!-- BibTeX wordmark: outlines of Latin Modern Roman 10 Bold (Computer Modern derivative, GUST Font License); TeX with lowered, tucked E --><path d="M714 500C714 404 628 337 509 328C617 309 682 249 682 172C682 80 595 0 434 0H0V47H108V639H0V686H464C630 686 714 598 714 500ZM540 172C540 249 492 311 395 311H239V47H421C522 47 540 126 540 172ZM567 499C567 511 567 639 423 639H239V347H433C453 347 500 347 534 390C567 432 567 488 567 499ZM1182 686V639H1068V47H1182V0C1141 3 1043 3 997 3C951 3 853 3 812 0V47H926V639H812V686C853 683 951 683 997 683C1043 683 1141 683 1182 686ZM1968 500C1968 404 1882 337 1763 328C1871 309 1936 249 1936 172C1936 80 1849 0 1688 0H1254V47H1362V639H1254V686H1718C1884 686 1968 598 1968 500ZM1794 172C1794 249 1746 311 1649 311H1493V47H1675C1776 47 1794 126 1794 172ZM1821 499C1821 511 1821 639 1677 639H1493V347H1687C1707 347 1754 347 1788 390C1821 432 1821 488 1821 499ZM2790 252 2769 11H2096L2075 252H2122C2131 139 2141 58 2285 58H2362V639H2209V686C2263 683 2374 683 2433 683C2492 683 2603 683 2657 686V639H2504V58H2580C2723 58 2733 138 2743 252ZM3389 634H3342C3320 772 3292 861 3107 861H2955V579H3010C3106 579 3116 622 3116 696H3163V415H3116C3116 489 3107 532 3010 532H2955V275H3107C3268 275 3294 348 3310 469H3357L3326 228H2705V275H2813V861H2705V908H3343ZM4132 686V639H4034L3781 289L3949 68C3960 54 3961 53 3996 50C4020 47 4026 47 4054 47H4083V0C4041 3 3992 3 3949 3C3910 3 3833 3 3797 0V47C3815 47 3854 47 3889 58C3888 60 3883 66 3881 69L3749 244L3606 47H3689V0C3648 3 3553 3 3508 3C3468 3 3381 3 3346 0V47H3444L3666 354L3464 619C3455 631 3453 633 3421 636C3401 638 3380 639 3360 639H3331V686C3373 683 3422 683 3465 683C3504 683 3581 683 3617 686V639C3599 639 3560 639 3525 628C3526 626 3531 620 3533 617L3698 398L3872 639H3789V686C3830 683 3925 683 3970 683C4010 683 4097 683 4132 686Z"/></svg></a>
     <a class="pill" href="editor/index.html" data-link="editorUrl" data-editor data-advanced-demo hidden><svg class="pill__icon" aria-hidden="true" focusable="false" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="14" height="12" rx="1.8"/><path d="M11 3v12"/><path d="M13 6.6h1.4M13 9h1.4M13 11.4h1.4"/><path d="M4.4 12l2.2-2.6 1.6 1.6 1.2-1.4"/></svg><span>Advanced demo</span></a>
   </div>
