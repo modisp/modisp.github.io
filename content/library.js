@@ -1346,7 +1346,7 @@ window.MODISP_LIB = {
   {
    "id": "crop",
    "label": "Crop processing",
-   "caption": "MOD-ISP can efficiently render a crop of the full image, and the result matches cropping the full render.",
+   "caption": "MOD-ISP can efficiently render a crop of the full image, and the result matches rendering the full image and then cropping it.",
    "code": [
     "import modisp, torch",
     "crop = modisp.Crop(top=1050, left=1900, height=1100, width=1100, frame=\"output\")  # window in output pixels",

@@ -18,7 +18,8 @@
   var HELP_FINE = 'Click an image, then scroll to zoom them together. Drag to pan.', HELP_TOUCH = 'Pinch to zoom, drag to pan.', HELP_BLINK = 'Press and hold the image to see the other one.';
 
   /* Error maps are computed here from the served baseline, MOD-ISP and ground-truth images (lossless, same size):
-     per-pixel mean absolute RGB error, one scale per example (0 to the larger maximum of the two maps), inferno colormap */
+     per-pixel mean squared RGB error (as in the paper), or mean absolute error where the manifest says heatMetric "mae" (white balance),
+     one scale per example (0 to the larger maximum of the two maps), inferno colormap */
   var INF = ['000004', '1b0c41', '420a68', '6a176e', '932667', 'bc3754', 'dd513a', 'f37819', 'fca50a', 'f6d746', 'fcffa4'].map(function (h) { return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); });
   var LUT = new Uint8ClampedArray(256 * 3);
   for (var li = 0; li < 256; li++) { var lt = li / 255 * 10, l0 = Math.min(9, Math.floor(lt)), lf = lt - l0; for (var lc = 0; lc < 3; lc++) LUT[li * 3 + lc] = INF[l0][lc] + (INF[l0 + 1][lc] - INF[l0][lc]) * lf; }
@@ -33,15 +34,17 @@
     });
   }
   // srcs: { heatPanelId: imageUrl, ..., gt: imageUrl } -> Promise of { urls: { heatPanelId: blobUrl }, vmax }
-  function heatmaps(key, srcs) {
+  function heatmaps(key, srcs, metric) {
+    key += '|' + metric;
     if (heatCache[key]) return heatCache[key];
     var ks = Object.keys(srcs).filter(function (k) { return k !== 'gt'; });
     return (heatCache[key] = Promise.all([pixels(srcs.gt)].concat(ks.map(function (k) { return pixels(srcs[k]); }))).then(function (a) {
-      var g = a[0], n = g.w * g.h, vmax = 0, maps = [];
+      var g = a[0], n = g.w * g.h, vmax = 0, maps = [], mae = metric === 'mae';
       a.slice(1).forEach(function (p) {
         if (p.w !== g.w || p.h !== g.h) throw new Error('size mismatch');
         var e = new Float32Array(n), d = p.d, t = g.d;
-        for (var i = 0, j = 0; i < n; i++, j += 4) { var v = (Math.abs(d[j] - t[j]) + Math.abs(d[j + 1] - t[j + 1]) + Math.abs(d[j + 2] - t[j + 2])) / 765; e[i] = v; if (v > vmax) vmax = v; }
+        for (var i = 0, j = 0; i < n; i++, j += 4) { var v = mae ? (Math.abs(d[j] - t[j]) + Math.abs(d[j + 1] - t[j + 1]) + Math.abs(d[j + 2] - t[j + 2])) / 765
+          : ((d[j] - t[j]) * (d[j] - t[j]) + (d[j + 1] - t[j + 1]) * (d[j + 1] - t[j + 1]) + (d[j + 2] - t[j + 2]) * (d[j + 2] - t[j + 2])) / 195075; e[i] = v; if (v > vmax) vmax = v; }
         maps.push(e);
       });
       return Promise.all(maps.map(function (e) {
@@ -327,7 +330,7 @@
     function heatOf(sc) {
       var srcs = { gt: imgSrc(sc, V.gt) };
       ids(sc).forEach(function (id) { var p = panelBy[id]; if (p && p.heat && p.of) srcs[id] = imgSrc(sc, p.of); });
-      return heatmaps(sc.dir, srcs);
+      return heatmaps(sc.dir, srcs, M.heatMetric === 'mae' ? 'mae' : 'mse');
     }
     function mkImg(sc, id) {
       var p = panelBy[id], im = el('img', 'fc__l'); im.alt = (p ? (p.heat && p.of ? 'Error map of ' + fill(panelBy[p.of].label) : fill(p.label)) : id) + ': ' + sc.alt; im.draggable = false; im.decoding = 'async';

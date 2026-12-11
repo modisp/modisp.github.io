@@ -166,7 +166,7 @@
     <div class="section__head">
       <h2>Raw data augmentation with MOD-ISP</h2>
       <p class="section__lede">Augmenting a raw dataset by re-rendering each image with varied metadata is usually done before training (offline augmentation). Offline augmentation stores every rendering on disk, so storage grows with the number of renderings, and that number must be fixed before training. MOD-ISP enables online augmentation, which re-renders each raw image with newly sampled metadata at every training step.</p>
-      <p class="section__lede">We compare networks trained for sRGB denoising and white-balance correction without augmentation and with online augmentation. Online augmentation lowers the error and, for white balance, leaves fewer color casts.</p>
+      <p class="section__lede">We compare networks trained for sRGB denoising and white-balance correction without augmentation and with online augmentation. Online augmentation lowers reconstruction error.</p>
     </div>
     <div class="section__media">
       <div class="fc" data-exp="augment"><noscript><p class="caption">The comparison needs JavaScript.</p></noscript></div>

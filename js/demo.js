@@ -317,7 +317,7 @@
     var s = sceneData(), r = rinfo(S.rid), url = s.renders[S.rid];
     var avail = availRenderers(); if (avail.indexOf(S.rid) < 0) { S.rid = avail[0]; r = rinfo(S.rid); url = s.renders[S.rid]; }
     rBtns.forEach(function (b) { var on = b.dataset.id === S.rid, ok = avail.indexOf(b.dataset.id) >= 0; b.hidden = !ok; b.setAttribute('aria-checked', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
-    labB.textContent = S.cmp === 'diff' ? 'Difference ×4' : r.label;
+    labB.textContent = S.cmp === 'diff' ? 'Squared difference ×16' : r.label;
     imgB.alt = 'Render by ' + r.label;
     if (url && imgB.getAttribute('src') !== url) {
       imgB.classList.add('is-out');
@@ -366,7 +366,8 @@
       var da = ga.getImageData(0, 0, w, h), db = gb.getImageData(0, 0, w, h);
       var out = ga.createImageData(w, h), A = da.data, B = db.data, O = out.data;
       for (var i = 0; i < A.length; i += 4) {
-        var v = Math.min(255, 4 * (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2])) / 3);
+        var e0 = (A[i] - B[i]) / 255, e1 = (A[i + 1] - B[i + 1]) / 255, e2 = (A[i + 2] - B[i + 2]) / 255;
+        var v = Math.min(255, 255 * 16 * (e0 * e0 + e1 * e1 + e2 * e2) / 3);      // mean squared error, shown 16 times larger (4 times the error)
         O[i] = O[i + 1] = O[i + 2] = v; O[i + 3] = 255;
       }
       diffCv.width = w; diffCv.height = h; diffCv.getContext('2d').putImageData(out, 0, 0);
@@ -525,14 +526,15 @@
   function heatPaint(A, B, a, b) {
     var n = A.width * A.height, d = new Float32Array(n), hist = new Uint32Array(1024), P = A.data, Q = B.data, i, j;
     for (i = 0, j = 0; i < n; i++, j += 4) {
-      var v = (Math.abs(P[j] - Q[j]) + Math.abs(P[j + 1] - Q[j + 1]) + Math.abs(P[j + 2] - Q[j + 2])) / 3;
-      d[i] = v; hist[Math.min(1023, Math.floor(v * 4))]++;
+      var e0 = (P[j] - Q[j]) / 255, e1 = (P[j + 1] - Q[j + 1]) / 255, e2 = (P[j + 2] - Q[j + 2]) / 255;
+      var v = (e0 * e0 + e1 * e1 + e2 * e2) / 3;                      // mean squared error over R, G and B, as in the paper's error maps
+      d[i] = v; hist[Math.min(1023, Math.floor(Math.sqrt(v) * 1024))]++;
     }
-    // top of the scale: the 99.5th percentile, so a few extreme pixels don't wash out the rest
+    // top of the scale: the 99.5th percentile (binned on the square root), so a few extreme pixels don't wash out the rest
     var lim = n * 0.995, acc = 0, top = 0;
-    for (i = 0; i < 1024; i++) { acc += hist[i]; if (acc >= lim) { top = (i + 1) / 4; break; } }
+    for (i = 0; i < 1024; i++) { acc += hist[i]; if (acc >= lim) { top = Math.pow((i + 1) / 1024, 2); break; } }
     var x = STAGES[a], y = STAGES[b];
-    if (top < 0.5) { hkTxt.textContent = stLab(x) + ' and ' + stLab(y, true) + ' look the same for this file'; announce(hkTxt.textContent); hkLeg.hidden = true; heatKey.hidden = false; return; }
+    if (top < 4e-6) { hkTxt.textContent = stLab(x) + ' and ' + stLab(y, true) + ' look the same for this file'; announce(hkTxt.textContent); hkLeg.hidden = true; heatKey.hidden = false; return; }
     heatCv.width = A.width; heatCv.height = A.height;
     var g = heatCv.getContext('2d'), out = g.createImageData(A.width, A.height), O = out.data;
     for (i = 0, j = 0; i < n; i++, j += 4) {
@@ -541,7 +543,7 @@
     }
     g.putImageData(out, 0, 0);
     hkTxt.textContent = isMob() ? 'Change from ' + stLab(x, true) + ' to ' + stLab(y, true) : 'What changes from ' + (x.raw ? 'raw' : stLab(x, true) + ', ' + x.short) + ' to ' + stLab(y, true) + ', ' + y.short;
-    hkLeg.hidden = false; hkLeg.lastChild.textContent = Math.max(1, Math.round(top / 2.55)) + '% of full scale';
+    hkLeg.hidden = false; hkLeg.lastChild.textContent = (top >= 0.1 ? top.toFixed(2) : top >= 0.01 ? top.toFixed(3) : top.toPrecision(2)) + ' MSE';
     heatCv.setAttribute('aria-label', 'Difference map between ' + stLab(x, true) + ' and ' + stLab(y, true) + '. Brighter means a larger change.');
     heatCv.hidden = false; heatKey.hidden = false;
     announce('Showing what changes between ' + stLab(x, true) + ' and ' + stLab(y, true));
