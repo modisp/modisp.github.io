@@ -356,7 +356,7 @@
         if (head) lab.appendChild(el('strong', 'fc__badge', p.kind === 'ours' ? BT[1] : BT[0]));
         /* a heatmap sits in its method's container under that method's patch, so its label does not repeat the method */
         var short = p.tag;
-        label(t, p.heat ? 'Error heatmap (MAE)' : isMob() && short && !/^(Input|Ground truth)$/.test(p.label) ? fill(short) : fill(p.label)); lab.appendChild(t);
+        label(t, p.heat ? 'Error heatmap (' + (M.heatMetric === 'mae' ? 'MAE' : 'MSE') + ')' : isMob() && short && !/^(Input|Ground truth)$/.test(p.label) ? fill(short) : fill(p.label)); lab.appendChild(t);
         var cell = el('div', 'fc__cell' + (p.kind === 'ours' ? ' fc__cell--ours' : '')); cell.style.aspectRatio = sc.size[0] + ' / ' + sc.size[1];
         if (!probe) cell.appendChild(mkImg(sc, p.id)); tile.appendChild(lab); tile.appendChild(cell); grid.appendChild(tile); cells.push(cell); placed.push({ p: p, tile: tile });
         var mt = metricOf(sc, p.id); if (mt) { tile.appendChild(el('div', 'fc__metric', mt)); tile.classList.add('has-m'); }   // the paper's number for this image
