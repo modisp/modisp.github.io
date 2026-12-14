@@ -29,7 +29,7 @@
       "n": 4,
       "name": "Demosaicing",
       "short": "Demosaicing",
-      "role": "Reconstructs a full-color image by bilinearly interpolating the missing values.",
+      "role": "Reconstructs a full-color image with AHD, which fills in each missing value along edges rather than across them.",
       "lib": "demosaic",
       "editor": "demosaic"
     },

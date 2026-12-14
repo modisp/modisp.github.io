@@ -140,13 +140,15 @@
             loading('decode', 0, head.meta.compression === 52546 ? 'Decoding JPEG XL (several seconds)' : 'Decoding tiles');
             await new Promise(r => setTimeout(r, 30));
             const s = await Pipeline.load(buf, { downsample: d, pool: this.pool,
-                onProgress: f => loading('decode', f * 0.85, head.meta.compression === 52546 ? 'Decoding JPEG XL (several seconds)' : `Decoding ${(100 * f).toFixed(0)}%`) });
+                ahdPixels: Math.min(Pipeline.defaultAhdPixels(), this.renderer.maxTexBytes / 6),      // the RGB result is one 6 B/pixel texture
+                onProgress: f => loading('decode', f * 0.6, head.meta.compression === 52546 ? 'Decoding JPEG XL (several seconds)' : `Decoding ${(100 * f).toFixed(0)}%`),
+                onDemosaic: f => loading('demosaic', 0.6 + f * 0.3, `Demosaicing (AHD) ${(100 * f).toFixed(0)}%`) });
             loading('upload', 0.9, 'Uploading to GPU');
             await new Promise(r => setTimeout(r, 0));
             const tu = performance.now();
             Pipeline.upload(s, this.renderer);
             const st = s.stage2;
-            s.stage2 = { width: st.width, height: st.height, kind: st.kind, scale: st.scale, preReason: st.preReason };
+            s.stage2 = { width: st.width, height: st.height, kind: st.kind, scale: st.scale, preReason: st.preReason, demosaic: st.demosaic };
             this.session = s;
             this._stale = false;
             this.defaults = Pipeline.defaults(s);
@@ -216,7 +218,9 @@
             put('raw_cfa.compression', COMPRESSION[m.compression] || String(m.compression), {});
             put('raw_cfa.size', `${m.width} × ${m.height}`, {});
             put('demosaic.cfa_pattern', pat, {});
-            put('demosaic.algorithm', m.isCFA ? 'Bilinear (DNG SDK)' : 'None (already RGB)', {});
+            const dm = st.demosaic;
+            put('demosaic.algorithm', dm === 'ahd' ? 'AHD' : dm === 'bilinear-size' ? 'Bilinear (DNG SDK; image too large for AHD on this device)' : dm === 'bilinear-failed' ? 'Bilinear (DNG SDK; AHD failed)'
+                : !m.isCFA ? 'None (already RGB)' : st.scale > 1 ? 'None (binned to RGB)' : 'Bilinear (DNG SDK)', {});
             put('orientation_flip.orientation', `${m.orientation} (EXIF)`, {});
             const parse = k => m.opcodeLists[k] ? Opcodes.parse(m.opcodeLists[k]) : [];
             const ops = { 1: parse(51008), 2: parse(51009), 3: parse(51022) };

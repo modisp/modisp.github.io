@@ -1,7 +1,7 @@
 /*
  * MOD-ISP: decode worker pool.
  *
- * The workers run ModispDecoders + ModispOpcodesLib + ModispDNGLib (their factory sources, joined into a
+ * The workers run ModispDecoders + ModispOpcodesLib + ModispDNGLib + ModispAHD (their factory sources, joined into a
  * Blob URL, so this also works from file://), and, for JPEG XL files, the jxl-oxide factory
  * (self.JxlOxideFactory, js/jxl/jxl-oxide.js), evaluated from its source text on the first JPEG XL file.
  *
@@ -10,13 +10,14 @@
  *   seg     one segment's bytes -> its linearized stage-2 tile (or bin sums, raw / linearized planes)
  *   norm    binned sums of a band of output rows -> the normalized uint16 rows
  *   repair  full-resolution CFA + bad-pixel positions -> the repaired CFA
+ *   ahd     a band of CFA rows (with its halo) -> the band's AHD-demosaiced RGB (js/demosaic.js, ModispAHD)
  */
 const DecodePool = (function () {
     'use strict';
 
     function source() {
-        return [ModispDecoders, ModispOpcodesLib, ModispDNGLib].map(f => f.toString()).join('\n') + `
-const D = ModispDecoders(), Opcodes = ModispOpcodesLib(), L = ModispDNGLib(D, Opcodes);
+        return [ModispDecoders, ModispOpcodesLib, ModispDNGLib, ModispAHD].map(f => f.toString()).join('\n') + `
+const D = ModispDecoders(), Opcodes = ModispOpcodesLib(), L = ModispDNGLib(D, Opcodes), AHD = ModispAHD();
 let ctx = null;
 onmessage = async e => {
     const m = e.data;
@@ -31,6 +32,9 @@ onmessage = async e => {
     try {
         if (m.op === 'norm') {
             const out = L.normalizeBins(ctx, m.sums, m.oy0, m.rows);
+            postMessage({ id: m.id, res: out }, [out.buffer]);
+        } else if (m.op === 'ahd') {
+            const out = AHD.band(m.src, m.W, m.H, m.y0, m.y1, m.r0, m.pat, m.gains, m.isFloat);
             postMessage({ id: m.id, res: out }, [out.buffer]);
         } else if (m.op === 'repair') {
             const out = L.repairStage2(ctx, m.data, m.bad);

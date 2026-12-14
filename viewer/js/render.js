@@ -4,7 +4,7 @@
  * One fragment shader runs the whole render for each output pixel, so no
  * full-resolution intermediate buffers exist on the GPU:
  *
- *   stage 2 (uint16 CFA / RGB texture) -> demosaic (SDK integer bilinear)
+ *   stage 2 (uint16 CFA / RGB texture; a 2x2 Bayer CFA is demosaiced on the CPU by AHD, pipeline.js) -> demosaic (SDK integer bilinear for other CFAs)
  *   -> white balance + camera->ProPhoto -> HueSatMap -> ProfileGainTableMap
  *   -> exposure ramp -> LookTable -> tone curve (RGBTone) -> output colour
  *   space -> sRGB gamma -> orientation
@@ -920,7 +920,7 @@ void main() {        // prepass: stage 3 with the ops before the warp, at stage 
             this.l3Count = 0;
         }
 
-        /** Upload stage 2 (from DNG.readStage2). */
+        /** Upload stage 2 (from DNG.readStage2, then Pipeline's AHD demosaic for 2x2 Bayer, which makes it an RGB image). */
         setStage2(st, meta, resample = null) {
             const gl = this.gl;
             this.stage = { width: st.width, height: st.height, kind: st.kind, float: st.float, scale: st.scale, origin: st.origin };
@@ -1011,7 +1011,8 @@ void main() {        // prepass: stage 3 with the ops before the warp, at stage 
                 Opcodes.repairBadPixels(l1, aw, ah, pre.bad, DNG.cfaColorFn(meta));
             }
             // stage 3 (after OpcodeList2): the stage-2 CFA itself, or for a binned image its colour planes read back as a mosaic
-            let l2 = st.kind === 'cfa' && st.data instanceof Uint16Array && st.data.length === pre.raw.length ? st.data : null;
+            // (AHD: st.data is the demosaiced RGB, the CFA is st.mosaic)
+            let l2 = st.mosaic || (st.kind === 'cfa' && st.data instanceof Uint16Array && st.data.length === pre.raw.length ? st.data : null);
             if (!l2 && pre.binned && st.data instanceof Uint16Array) {
                 const W = st.width, H = st.height, nc = st.channels || 3, color = DNG.cfaColorFn(meta);
                 l2 = new Uint16Array(W * H);

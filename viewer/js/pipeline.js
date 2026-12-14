@@ -73,6 +73,65 @@ const Pipeline = (function () {
         return (navigator.deviceMemory || 8) >= 4 ? 160e6 : 0;
     }
 
+    /**
+     * Pixels of full-resolution 2x2 Bayer the AHD demosaic is run for (it keeps the mosaic, 2 B per pixel, and the uint16 RGB result,
+     * 6 B per pixel, in memory, and uploads the RGB to the GPU). Larger images, and devices low on memory, keep the SDK bilinear demosaic.
+     */
+    function defaultAhdPixels() {
+        if (typeof navigator === 'undefined') return 0;
+        const mobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+        if (mobile) return (navigator.deviceMemory || 4) >= 3 ? 12e6 : 0;
+        return (navigator.deviceMemory || 8) >= 4 ? 64e6 : 0;
+    }
+
+    /** The demosaic of this page: options.demosaic, else ?demosaic= in the page's URL, else 'ahd' ('bilinear': the DNG SDK's). */
+    function defaultDemosaic() {
+        try { return new URLSearchParams(location.search).get('demosaic') === 'bilinear' ? 'bilinear' : 'ahd'; } catch (e) { return 'ahd'; }
+    }
+
+    // CPU work per AHD task: rows of about this many pixels, plus the 5-row halo
+    const AHD_BAND_PIXELS = 0.4e6;
+
+    /**
+     * AHD demosaic of a 2x2 Bayer stage 2 (the mosaic as DNG.readStage2 returns it), in horizontal bands on the decode pool (or in
+     * this thread). Replaces stage2.data by the RGB image (kind 'rgb') and keeps the mosaic as stage2.mosaic for the pre-demosaic views.
+     * `neutral` is the camera white (the library's camera_neutral); the mosaic is white-balanced with it before interpolation.
+     */
+    async function ahdDemosaic(st, meta, neutral, options) {
+        const W = st.width, H = st.height, AHD = Demosaic.ahd, M = AHD.margin;
+        const color = DNG.cfaColorFn(meta), pat = [color(0, 0), color(0, 1), color(1, 0), color(1, 1)];
+        const gains = AHD.gainsOf(neutral), isFloat = !!st.float, cfa = st.data;
+        const rgb = isFloat ? new Float32Array(W * H * 3) : new Uint16Array(W * H * 3);
+        const rows = Math.max(32, Math.floor(AHD_BAND_PIXELS / W)), n = Math.max(1, Math.round(H / rows)), pool = options.pool;
+        const task = k => {
+            const y0 = Math.floor(H * k / n), y1 = Math.floor(H * (k + 1) / n), r0 = Math.max(0, y0 - M), r1 = Math.min(H, y1 + M);
+            return { y0, y1, r0, r1 };
+        };
+        const put = (t, out) => rgb.set(out, t.y0 * W * 3);
+        let done = 0;
+        const report = () => { if (options.onDemosaic) options.onDemosaic(++done / n); };
+        if (pool) {
+            let next = 0;
+            const lane = async () => {
+                while (next < n) {
+                    const t = task(next++), src = cfa.slice(t.r0 * W, t.r1 * W);
+                    put(t, await pool.exec({ op: 'ahd', src, W, H, y0: t.y0, y1: t.y1, r0: t.r0, pat, gains, isFloat }, [src.buffer]));
+                    report();
+                }
+            };
+            await Promise.all(Array.from({ length: pool.size * 2 }, lane));
+        } else {
+            for (let k = 0; k < n; k++) {
+                const t = task(k);
+                put(t, AHD.band(cfa.subarray(t.r0 * W, t.r1 * W), W, H, t.y0, t.y1, t.r0, pat, gains, isFloat));
+                report();
+                await new Promise(r => setTimeout(r, 0));
+            }
+        }
+        st.mosaic = st.pre ? cfa : null;                // the pre-demosaic views read the CFA; nothing else does
+        st.data = rgb; st.kind = 'rgb'; st.channels = 3;
+    }
+
     async function load(buffer, options = {}) {
         const t0 = performance.now();
         const dng = DNG.open(buffer);
@@ -80,11 +139,31 @@ const Pipeline = (function () {
         let d = options.downsample || 1;
         if (d > 1) d = Math.max(d, DNG.minBinFactor(meta));
         const t1 = performance.now();
-        let stage2, failure = null;
+        let spec = null;
+        try { spec = new C.ColorSpec(meta); } catch (e) { spec = null; }
+        const asShot = spec ? C.asShotWhite(spec, meta) : C.D50_XY;
+        let stage2, failure = null, tAhd = 0;
         try {
             if (meta.compression === 52546) await loadJXL(!options.pool);
             stage2 = await DNG.readStage2(dng, { downsample: d, onProgress: options.onProgress, pool: options.pool,
                                                  preBytes: options.preBytes === undefined ? defaultPreBytes() : options.preBytes });
+            // AHD for full-resolution 2x2 Bayer (what the library uses); binned images are RGB already, other CFAs stay on the SDK's kernels
+            const [pr, pc] = meta.cfaRepeat || [0, 0];
+            const bayer = stage2.kind === 'cfa' && stage2.scale === 1 && pr === 2 && pc === 2 && (meta.cfaLayout || 1) === 1 && DNG.cfaPlanes(meta) === 3
+                && stage2.width > 16 && stage2.height > 16;
+            stage2.demosaic = bayer ? 'bilinear' : stage2.kind === 'cfa' ? 'generic' : 'none';
+            if (bayer && (options.demosaic || defaultDemosaic()) === 'ahd') {
+                const cap = options.ahdPixels === undefined ? defaultAhdPixels() : options.ahdPixels;
+                if (stage2.width * stage2.height > cap) stage2.demosaic = 'bilinear-size';
+                else {
+                    const ta = performance.now();
+                    try {
+                        await ahdDemosaic(stage2, meta, spec && spec.channels === 3 ? spec.setWhiteXY(asShot).cameraWhite : null, options);
+                        stage2.demosaic = 'ahd';
+                    } catch (e) { console.warn('AHD demosaic failed, using the SDK bilinear:', e); stage2.demosaic = 'bilinear-failed'; }     // stage2 is untouched until it succeeds
+                    tAhd = performance.now() - ta;
+                }
+            }
         } catch (e) {
             // always show something: fall back to the embedded preview
             failure = e.message;
@@ -96,9 +175,6 @@ const Pipeline = (function () {
             return { meta, stage2, spec: null, asShot: C.D50_XY, op3: { warp: null, points: [], atlas: null, skipped: [], warnings: [] },
                      resample: null, rgbt: null, preview: failure, timing: { parse: t1 - t0, decode: t2 - t1 } };
         }
-        let spec = null;
-        try { spec = new C.ColorSpec(meta); } catch (e) { spec = null; }
-        const asShot = spec ? C.asShotWhite(spec, meta) : C.D50_XY;
         const A = meta.active;
         const op3 = Opcodes.stage3Params(Opcodes.parse(meta.opcodeLists[51022]), A.b - A.t, A.r - A.l, 8);
         const resample = DNG.renderResample(meta, stage2.scale);
@@ -110,7 +186,7 @@ const Pipeline = (function () {
             maskImages = masks;
         }
         const warnings = DNG.opcodeWarnings(meta, stage2.scale).concat(op3.warnings);
-        return { meta, stage2, spec, asShot, op3, resample, rgbt, maskImages, warnings, timing: { parse: t1 - t0, decode: t2 - t1 } };
+        return { meta, stage2, spec, asShot, op3, resample, rgbt, maskImages, warnings, timing: { parse: t1 - t0, decode: t2 - t1 - tAhd, demosaic: tAhd } };
     }
 
     /** Upload a loaded session's image to the renderer (then drop the CPU copy if you like). */
@@ -275,5 +351,5 @@ const Pipeline = (function () {
         return list;
     }
 
-    return { load, upload, defaults, apply, autoDownsample, stages };
+    return { load, upload, ahdDemosaic, defaultAhdPixels, defaults, apply, autoDownsample, stages };
 })();
