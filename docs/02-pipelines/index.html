@@ -1,0 +1,1056 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Differentiable camera ISP in PyTorch">
+      
+      
+      
+        <link rel="canonical" href="https://modisp.github.io/docs/02-pipelines/">
+      
+      
+        <link rel="prev" href="../01-rendering/">
+      
+      
+        <link rel="next" href="../03-optional-stages/">
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.50">
+    
+    
+      
+        <title>02 Pipelines - MOD-ISP</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.a40c8224.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#pipelines" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="MOD-ISP" class="md-header__button md-logo" aria-label="MOD-ISP" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MOD-ISP
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              02 Pipelines
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/KaranpreetRaja/modisp" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="MOD-ISP" class="md-nav__button md-logo" aria-label="MOD-ISP" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    MOD-ISP
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/KaranpreetRaja/modisp" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-rendering/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    01 Rendering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    02 Pipelines
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    02 Pipelines
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#list-the-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      List the stages
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#remove-insert-and-replace-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      Remove, insert and replace stages
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#use-a-neural-network-as-a-stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      Use a neural network as a stage
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#add-an-optional-stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      Add an optional stage
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#build-a-pipeline-from-stage-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      Build a pipeline from stage names
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#write-a-custom-stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      Write a custom stage
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Write a custom stage">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#custom-stages-and-crops" class="md-nav__link">
+    <span class="md-ellipsis">
+      Custom stages and crops
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#slice-split-and-combine-pipelines" class="md-nav__link">
+    <span class="md-ellipsis">
+      Slice, split and combine pipelines
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Slice, split and combine pipelines">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#render-a-crop-on-part-of-a-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      Render a crop on part of a pipeline
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choose-the-demosaic-algorithm-and-spec" class="md-nav__link">
+    <span class="md-ellipsis">
+      Choose the demosaic algorithm and spec
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#set-metadata-on-a-pipeline-or-a-stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      Set metadata on a pipeline or a stage
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-optional-stages/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    03 Optional stages
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-metadata/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    04 Metadata
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-gradients/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    05 Gradients
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-datasets/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    06 Datasets
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    07 Runtime
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#list-the-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      List the stages
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#remove-insert-and-replace-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      Remove, insert and replace stages
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#use-a-neural-network-as-a-stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      Use a neural network as a stage
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#add-an-optional-stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      Add an optional stage
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#build-a-pipeline-from-stage-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      Build a pipeline from stage names
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#write-a-custom-stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      Write a custom stage
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Write a custom stage">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#custom-stages-and-crops" class="md-nav__link">
+    <span class="md-ellipsis">
+      Custom stages and crops
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#slice-split-and-combine-pipelines" class="md-nav__link">
+    <span class="md-ellipsis">
+      Slice, split and combine pipelines
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Slice, split and combine pipelines">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#render-a-crop-on-part-of-a-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      Render a crop on part of a pipeline
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choose-the-demosaic-algorithm-and-spec" class="md-nav__link">
+    <span class="md-ellipsis">
+      Choose the demosaic algorithm and spec
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#set-metadata-on-a-pipeline-or-a-stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      Set metadata on a pipeline or a stage
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="pipelines">Pipelines</h1>
+<p>This page is for changing what a render does: removing, replacing and inserting stages, using a neural network or a
+stage of your own, splitting a pipeline in two, and overriding metadata. To render with the standard pipeline as it
+is, see <a href="../01-rendering/">01-rendering.md</a>.</p>
+<p>A pipeline is an ordered list of named stages. Each stage maps an image tensor <code>(N, C, H, W)</code> to another one and may
+read metadata. Any <code>nn.Module</code> can be a stage, and <code>modisp.Stage</code> is the base class for stages that use the metadata
+or the rendering modes. <code>modisp.StandardPipeline()</code> has the 17 stages of the DNG specification (the table is in the
+<a href="https://github.com/KaranpreetRaja/modisp/blob/main/README.md#stages">README</a>).</p>
+<h2 id="list-the-stages">List the stages</h2>
+<p><code>names()</code> returns the stage names in order, and indexing by name returns a stage. <code>pipe.stages</code> is the same view as
+a mapping (<code>pipe.stages["tone_map"]</code>, <code>list(pipe.stages)</code>). <code>pipe.modules</code> is an alias of it, kept because the
+paper's Figure 3(c) uses it.</p>
+<pre><code class="language-python">import modisp
+import torch
+import torch.nn as nn
+
+pipe = modisp.StandardPipeline()
+print(pipe.names())
+# ['pre_linearization_operations', 'linearization', ..., 'orientation_flip'], 17 names
+
+tone = pipe[&quot;tone_map&quot;]        # the stage named &quot;tone_map&quot;
+idx = pipe.index(&quot;tone_map&quot;)   # its position, 12
+</code></pre>
+<p><code>pipe.modules</code> also takes <code>del</code>, as in the paper: <code>del pipe.modules["tone_map"]</code> removes a stage by name, and
+<code>pipe.insert(idx, stage)</code> puts a new one back at that position.</p>
+<h2 id="remove-insert-and-replace-stages">Remove, insert and replace stages</h2>
+<p>These methods change the pipeline in place and return it.</p>
+<ul>
+<li><code>insert(where, stage)</code> puts a stage before the stage called <code>where</code>, or before position <code>where</code> if it is an
+  integer.</li>
+<li><code>insert_after(anchor, stage)</code> puts a stage after the stage <code>anchor</code>.</li>
+<li><code>replace(old, stage)</code> swaps a stage. The new one keeps the name of the old one.</li>
+<li><code>remove(*names)</code> takes several names, and <code>append(stage)</code> adds a stage at the end.</li>
+<li><code>insert</code>, <code>insert_after</code>, <code>append</code> and <code>replace</code> take <code>name=</code> for the new stage.</li>
+</ul>
+<p>A stage is a module instance, a registered name (<code>"saturation"</code>) or a <code>(name, kwargs)</code> pair, as in <code>modules=</code>.
+<code>pipe.copy()</code> returns an independent deep copy. If a <code>set_metadata</code> override holds a tensor that is part of an
+autograd graph, the copy stores it as a detached value.</p>
+<pre><code class="language-python">pipe = modisp.StandardPipeline()
+pipe.remove(&quot;profile_lut&quot;, &quot;rgb_tables&quot;)
+pipe.insert_after(&quot;demosaic&quot;, nn.Conv2d(3, 3, 3, padding=1), name=&quot;my_denoiser&quot;)
+pipe.insert(&quot;tone_map&quot;, &quot;saturation&quot;)                                     # goes right before tone_map
+pipe.replace(&quot;demosaic&quot;, modisp.modules.Demosaic(algorithm=&quot;bilinear&quot;))
+pipe.append(nn.Identity(), name=&quot;last&quot;)
+</code></pre>
+<p>A pipeline can also leave out stages when it is created:</p>
+<pre><code class="language-python">no_tone = modisp.StandardPipeline(exclude=[&quot;tone_map&quot;, &quot;profile_lut&quot;])      # 15 stages
+</code></pre>
+<p>A name that is not a stage of the pipeline raises <code>modisp.UnknownStageError</code> (a <code>KeyError</code>) that suggests the closest
+name and lists the valid ones. <code>"tone_map" in pipe</code> tests for a stage. Aliases work, and so does a stage object.</p>
+<p>Building or editing a pipeline warns with <code>StageCompatibilityWarning</code> when a stage would receive a color space
+other than its <code>in_space</code>, for example a demosaic placed after <code>tone_map</code>. The warning points at the line that built
+the pipeline.</p>
+<h2 id="use-a-neural-network-as-a-stage">Use a neural network as a stage</h2>
+<p>A network can replace any stage. Here it replaces the tone curve and receives the same ProPhoto RGB image.</p>
+<pre><code class="language-python">my_tone_net = nn.Sequential(nn.Conv2d(3, 16, 1), nn.ReLU(), nn.Conv2d(16, 3, 1), nn.Sigmoid())
+pipe = modisp.StandardPipeline().replace(&quot;tone_map&quot;, my_tone_net)
+srgb = pipe(&quot;photo.dng&quot;)        # (1, 3, H, W)
+</code></pre>
+<p>The parameters of the network are part of <code>pipe.parameters()</code> and can be trained
+(<a href="../05-gradients/#train-a-stage">05-gradients.md</a>).</p>
+<h2 id="add-an-optional-stage">Add an optional stage</h2>
+<p>The optional stages (denoising, blur, sharpening, color and tone edits) are registered by name. They are described
+in <a href="../03-optional-stages/">03-optional-stages.md</a>. <code>modisp.list_stages(optional=True)</code> lists them, and <code>modisp.list_stages()</code> lists every
+registered name once, with no aliases. <code>modisp.stage_class("saturation")</code> returns the class of a stage by name, and
+raises <code>modisp.UnknownStageError</code> with a "did you mean" hint for a name that does not exist.</p>
+<pre><code class="language-python">pipe = modisp.StandardPipeline()
+pipe.insert_after(&quot;demosaic&quot;, &quot;bilateral_denoise&quot;)
+pipe.insert_after(&quot;tone_map&quot;, modisp.stage_class(&quot;saturation&quot;)(1.2))
+srgb = pipe(&quot;photo.dng&quot;)
+</code></pre>
+<h2 id="build-a-pipeline-from-stage-names">Build a pipeline from stage names</h2>
+<p><code>modisp.Pipeline</code> builds a pipeline from a list of registered names, or <code>(name, kwargs)</code> pairs that pass constructor
+arguments.</p>
+<pre><code class="language-python">small = modisp.Pipeline(modules=[&quot;linearization&quot;, &quot;demosaic&quot;, &quot;default_crop&quot;, &quot;camera_to_xyz&quot;,
+                                 &quot;xyz_to_prophoto&quot;, &quot;color_space_transform&quot;, &quot;gamma_correction&quot;])
+srgb = small(&quot;photo.dng&quot;)       # sRGB from these 7 stages only
+
+tuned = modisp.Pipeline(modules=[&quot;linearization&quot;, &quot;demosaic&quot;, (&quot;bilateral_denoise&quot;, {&quot;sigma_range&quot;: 0.05}),
+                                 &quot;default_crop&quot;, &quot;camera_to_xyz&quot;, &quot;xyz_to_prophoto&quot;,
+                                 (&quot;saturation&quot;, {&quot;saturation&quot;: 1.3}), &quot;color_space_transform&quot;,
+                                 &quot;gamma_correction&quot;])
+</code></pre>
+<h2 id="write-a-custom-stage">Write a custom stage</h2>
+<p>Subclass <code>modisp.Stage</code> and define <code>forward(self, x)</code> or <code>forward(self, x, meta)</code>. <code>x</code> is the image <code>(N, C, H, W)</code>
+and <code>meta</code> is the <code>Metadata</code> of the batch. Set <code>required_metadata</code>, a list of the metadata fields the stage reads
+(<code>[]</code> for none). A field does not have to come from the DNG: add it with <code>replace</code>. If you define <code>__init__</code>, pass
+<code>**kw</code> on to <code>super().__init__</code> so the stage accepts <code>trainable</code>, <code>softness</code> and the other options of a stage.
+A <code>forward</code> you write behaves the same when you call the stage alone and when a pipeline calls it: the metadata
+check and the mode apply in both.</p>
+<p>These class attributes tell the pipeline what the stage does. They are optional:</p>
+<ul>
+<li><code>receptive_field</code>: how many neighboring pixels on each side an output pixel depends on.</li>
+<li><code>in_space</code>, <code>out_space</code>: the color space the stage expects and produces.</li>
+</ul>
+<p>A stage is named after its class in snake case (<code>Brightness</code> is <code>brightness</code>, and a name that is taken gets <code>_2</code>).
+Pass <code>name=</code> to choose another. A stage runs in the mode of the pipeline that runs it, so it needs no <code>mode</code> of its
+own (<a href="../05-gradients/#clip-in-a-custom-stage">05-gradients.md</a>).</p>
+<pre><code class="language-python">import torch.nn.functional as F
+
+class Brightness(modisp.Stage):
+    required_metadata = [&quot;brightness&quot;]           # a custom field
+    receptive_field = 0                          # each output pixel depends only on the same input pixel
+    in_space = out_space = &quot;prophoto&quot;
+
+    def forward(self, x, meta):
+        return x * meta[&quot;brightness&quot;].view(-1, 1, 1, 1)
+
+
+class BoxBlur(nn.Module):                        # a plain nn.Module works too
+    receptive_field = 1                          # reads a 3 x 3 neighborhood
+
+    def forward(self, x):
+        return F.avg_pool2d(F.pad(x, (1, 1, 1, 1), mode=&quot;replicate&quot;), 3, stride=1)
+
+
+pipe = modisp.StandardPipeline()
+pipe.insert_after(&quot;tone_map&quot;, Brightness())
+pipe.insert_after(&quot;demosaic&quot;, BoxBlur())
+
+raw, meta = modisp.load_raw(&quot;photo.dng&quot;)
+srgb = pipe(raw, meta.replace(brightness=1.2))      # (1, 3, H, W)
+</code></pre>
+<p>A plain <code>nn.Module</code> has no clips of its own, so it runs the same in every mode.</p>
+<p>A stage with parameters should create them with <code>requires_grad=self.trainable</code>. <code>trainable</code> is a setting of the
+stage (<code>False</code> by default), and a stage you pass to a pipeline keeps the value it was built with. Only the stages a
+pipeline builds itself, from names or classes, take the pipeline's <code>trainable</code>. So
+<code>modisp.Pipeline(modules=[Learned], trainable=True)</code> builds <code>Learned</code> with <code>trainable=True</code>, while
+<code>modisp.Pipeline(modules=[Learned()], trainable=True)</code> and <code>pipe.append(Learned())</code> leave the instance as it was. To change
+it later, call <code>pipe.set_trainable(...)</code> or <code>stage.set_trainable(...)</code>.</p>
+<pre><code class="language-python">class Scale(modisp.Stage):
+    required_metadata = []
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.weight = nn.Parameter(torch.ones(1), requires_grad=self.trainable)
+
+    def forward(self, x, meta):
+        return x * self.weight
+
+print(Scale().weight.requires_grad, Scale(trainable=True).weight.requires_grad)
+# False True
+</code></pre>
+<p>To use a stage by name in <code>modules=[...]</code>, register it:</p>
+<pre><code class="language-python">modisp.register_stage(&quot;brightness&quot;, Brightness)
+</code></pre>
+<p><code>register_stage</code> refuses a built-in name or one that is already registered, so a typo cannot replace <code>demosaic</code> for
+every later pipeline. Pass <code>overwrite=True</code> to do it on purpose.</p>
+<p>If a stage reads a field the metadata does not have, <code>modisp.errors.MissingMetadataError</code> names the stage and the
+field: <code>Stage 'brightness' requires metadata field 'brightness'; add it with meta.replace(brightness=...) or
+pipe.set_metadata(brightness=...)</code>. The check runs before a stage of your own runs, so it also covers a stage that
+reads the field with <code>meta.get(...)</code>. The standard stages are not checked this way, since some list fields that are
+optional for them.</p>
+<h3 id="custom-stages-and-crops">Custom stages and crops</h3>
+<p><code>receptive_field</code> tells the crop planner how many extra pixels the stage needs, so a crop of a pipeline with custom
+stages still equals the full render.</p>
+<pre><code class="language-python">crop = modisp.Crop(1000, 1000, 256, 256)
+full = pipe(raw, meta.replace(brightness=1.2))
+part = pipe(raw, meta.replace(brightness=1.2), crop=crop)
+# part equals full[..., 1000:1256, 1000:1256]
+
+print(pipe.caps(&quot;box_blur&quot;).describe())        # the declared capabilities of the stage
+</code></pre>
+<p>When <code>receptive_field</code> is not set, MOD-ISP derives it for stages built from standard layers (convolutions, pooling,
+activations), and measures it once for image-only stages when they are added. It can also be set from outside the
+class:</p>
+<pre><code class="language-python">pipe.set_caps(&quot;box_blur&quot;, receptive_field=1)
+</code></pre>
+<p>A stage that needs the whole image (a mean, a histogram) declares <code>global_stage = True</code>. A crop then renders the
+full image and is cut from it.</p>
+<p><code>in_space</code> and <code>out_space</code> are checked against the neighboring stages. Inserting <code>Brightness</code> right after
+<code>demosaic</code>, where the image is still in camera RGB, issues a <code>modisp.StageCompatibilityWarning</code>.</p>
+<h2 id="slice-split-and-combine-pipelines">Slice, split and combine pipelines</h2>
+<p>Slicing, <code>split</code> and <code>+</code> build new pipelines that share the stage objects. A slice end can be a position or a stage
+name, and the two follow different rules:</p>
+<table>
+<thead>
+<tr>
+<th>End</th>
+<th>Rule</th>
+<th>Example</th>
+<th>Stages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>integer</td>
+<td>as in Python: the stop is excluded, negative counts from the end</td>
+<td><code>pipe[:3]</code>, <code>pipe[2:5]</code>, <code>pipe[-2:]</code></td>
+<td>1-3, 3-5, 16-17</td>
+</tr>
+<tr>
+<td>name</td>
+<td>the named stage is included, at either end</td>
+<td><code>pipe[:"demosaic"]</code>, <code>pipe["demosaic":"default_crop"]</code></td>
+<td>1-4, 4-6</td>
+</tr>
+<tr>
+<td>mixed</td>
+<td>each end keeps its own rule</td>
+<td><code>pipe[2:"tone_map"]</code></td>
+<td>3-13</td>
+</tr>
+</tbody>
+</table>
+<p>A slice with a step, such as <code>pipe[::2]</code>, raises a <code>TypeError</code>.</p>
+<pre><code class="language-python">pipe = modisp.StandardPipeline()
+raw_part = pipe[:&quot;demosaic&quot;]                      # stages 1-4
+rest = pipe[&quot;post_demosaic_operations&quot;:]          # stages 5-17
+both = raw_part + rest                            # the full pipeline again
+
+front, back = pipe.split(before=&quot;post_linearization_operations&quot;)    # or before=2
+# front is pipe[:2] (stages 1-2), back is pipe[2:] (stages 3-17); front + back is pipe again
+</code></pre>
+<h3 id="render-a-crop-on-part-of-a-pipeline">Render a crop on part of a pipeline</h3>
+<p>A crop passed to a slice means the same rectangle of the output of the <strong>whole</strong> pipeline, so every part of a split
+renders the crop. Pass the same crop to both halves. This is how a network goes on the linearized raw: put it between
+the halves.</p>
+<pre><code class="language-python">front, back = pipe.split(before=&quot;post_linearization_operations&quot;)
+lin = front(raw, meta, crop=crop)        # the raw window the crop needs, with the margin the later stages read
+out = back(lin, meta, crop=crop)         # (1, 3, 256, 256)
+# out equals pipe(raw, meta, crop=crop)
+
+raw_net = nn.Conv2d(1, 1, 3, padding=1)                       # must keep the window's size
+out = back(raw_net(lin), meta, crop=crop)
+</code></pre>
+<p>The front half returns the window of its last stage's output that the back half needs, in the frame of that stage:
+the raw window (raw stages), then the same window on the demosaiced grid, then the rectangle <code>default_crop</code> reads,
+then the crop before <code>orientation_flip</code>, then the crop. The back half takes that window, or the whole image at that
+point, and cuts the window itself. Anything of another size raises a <code>CropError</code>.</p>
+<p>The front half returns the whole image, and the back half cuts the crop from its full render, in two cases. One is
+a stage of the whole pipeline that cannot render a crop on its own (<a href="#custom-stages-and-crops">Custom stages and crops</a>). The
+other is an opcode list before the split that moves the image under the crop (a TrimBounds or a warp in OpcodeList1
+or 2). The result is the same, and a <code>CropPlanningWarning</code> names the reason. A pipeline you build from stage names
+is not a slice, so a crop on it is a rectangle of its own output.</p>
+<h2 id="choose-the-demosaic-algorithm-and-spec">Choose the demosaic algorithm and spec</h2>
+<p><code>StandardPipeline</code> and <code>XYZPipeline</code> take two options. <code>modisp.render(...)</code> and <code>modisp(...)</code> pass them through.</p>
+<pre><code class="language-python">pipe = modisp.StandardPipeline(demosaic=&quot;bilinear&quot;, spec=&quot;1.7.1&quot;)
+print(pipe.spec)
+# 1.7.1
+srgb = modisp(&quot;photo.dng&quot;, demosaic=&quot;bilinear&quot;, spec=&quot;1.7.1&quot;)
+</code></pre>
+<ul>
+<li><code>demosaic</code> is <code>"ahd"</code> or <code>"bilinear"</code>. The default (None) is AHD on 2 x 2 Bayer files, and a generic
+  interpolation on X-Trans, staggered and four-color files, without a warning. <code>"bilinear"</code> is the DNG SDK's
+  interpolation, including its 16-bit integer steps. The paper's reported PSNR was measured with it. AHD clips its
+  output to [0, 1] but does not round it to 16 bits. An explicit <code>"ahd"</code> on a non-Bayer file issues one <code>FallbackWarning</code> and
+  uses the generic interpolation.</li>
+<li><code>spec</code> is the DNG SDK version the pipeline follows, shown by <code>pipe.spec</code> and <code>pipe.summary()</code>. <code>"1.7.1"</code> is the
+  default and the only supported value. Any other value raises <code>ValueError</code> that lists the supported ones. It does
+  not choose the demosaic algorithm.</li>
+<li><code>output_space="xyz_d50"</code> in <code>modisp.render(...)</code> renders with <code>XYZPipeline</code>. The class takes no <code>output_space</code> of
+  its own (it always outputs XYZ D50) and stays available for editing.</li>
+</ul>
+<p>To change the algorithm of an existing pipeline, replace the stage with <code>Demosaic(algorithm=...)</code>:</p>
+<pre><code class="language-python">from modisp.modules import Demosaic
+
+pipe = modisp.StandardPipeline()
+pipe.replace(&quot;demosaic&quot;, Demosaic(algorithm=&quot;bilinear&quot;, balance_mosaic=False))
+</code></pre>
+<p>The output clip of the demosaic follows the mode of the pipeline. In <code>exact_hard</code> a value that the clip cuts off
+gets a gradient of zero, and in <code>straight_through</code> the gradient passes through (<a href="../05-gradients/#rendering-modes">05-gradients.md</a>).</p>
+<p>AHD reads 5 px around each output pixel (bilinear 1 px), so crops stay equal to the full render for both. By default
+it interpolates a white-balanced mosaic, using <code>camera_neutral</code> or <code>as_shot_neutral</code>. <code>balance_mosaic=False</code>
+interpolates the raw values. Monochrome and linear raw images pass through.</p>
+<h2 id="set-metadata-on-a-pipeline-or-a-stage">Set metadata on a pipeline or a stage</h2>
+<p><code>pipe.set_metadata</code> overrides a field for every stage that reads it, in every call. It is the same as passing
+<code>meta.replace(...)</code>: fields derived from the one you set are recomputed, and it applies to paths, dicts, <code>Metadata</code>
+and crops alike. <code>exposure</code> is read by both the exposure curve and the tone map, so both see +0.5 EV.</p>
+<pre><code class="language-python">pipe = modisp.StandardPipeline()
+pipe.set_metadata(exposure=0.5)
+srgb = pipe(&quot;photo.dng&quot;)                         # +0.5 EV, same as meta.replace(exposure=0.5)
+pipe.clear_metadata()
+</code></pre>
+<p><code>set_metadata</code> overrides are not saved in <code>state_dict</code>. Set them again after loading a checkpoint.</p>
+<p>A stage's own <code>set_metadata</code> applies to that stage only and wins over the pipeline's value for it.</p>
+<pre><code class="language-python">pipe[&quot;exposure_curve&quot;].set_metadata(exposure=0.5)      # only the exposure curve sees this value
+pipe[&quot;exposure_curve&quot;].clear_metadata()
+</code></pre>
+<p>To change the metadata of a single render instead, edit a <code>Metadata</code> (<a href="../04-metadata/#edit-fields">04-metadata.md</a>).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["navigation.top", "content.code.copy", "search.highlight"], "search": "../assets/javascripts/workers/search.f8cc74c7.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.60a45f97.min.js"></script>
+      
+    
+  </body>
+</html>

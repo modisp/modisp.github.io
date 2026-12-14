@@ -1,0 +1,876 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Differentiable camera ISP in PyTorch">
+      
+      
+      
+        <link rel="canonical" href="https://modisp.github.io/docs/03-optional-stages/">
+      
+      
+        <link rel="prev" href="../02-pipelines/">
+      
+      
+        <link rel="next" href="../04-metadata/">
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.50">
+    
+    
+      
+        <title>03 Optional stages - MOD-ISP</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.a40c8224.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#optional-stages" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="MOD-ISP" class="md-header__button md-logo" aria-label="MOD-ISP" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MOD-ISP
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              03 Optional stages
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/KaranpreetRaja/modisp" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="MOD-ISP" class="md-nav__button md-logo" aria-label="MOD-ISP" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    MOD-ISP
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/KaranpreetRaja/modisp" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-rendering/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    01 Rendering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-pipelines/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    02 Pipelines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    03 Optional stages
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    03 Optional stages
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#denoise-or-blur" class="md-nav__link">
+    <span class="md-ellipsis">
+      Denoise or blur
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sharpen" class="md-nav__link">
+    <span class="md-ellipsis">
+      Sharpen
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#edit-color-and-tone" class="md-nav__link">
+    <span class="md-ellipsis">
+      Edit color and tone
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#build-a-pipeline-with-optional-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      Build a pipeline with optional stages
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#train-the-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      Train the parameters
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#describe-a-stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      Describe a stage
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#receptive-field-and-crops" class="md-nav__link">
+    <span class="md-ellipsis">
+      Receptive field and crops
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#demosaicing" class="md-nav__link">
+    <span class="md-ellipsis">
+      Demosaicing
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-metadata/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    04 Metadata
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-gradients/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    05 Gradients
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-datasets/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    06 Datasets
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    07 Runtime
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#denoise-or-blur" class="md-nav__link">
+    <span class="md-ellipsis">
+      Denoise or blur
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sharpen" class="md-nav__link">
+    <span class="md-ellipsis">
+      Sharpen
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#edit-color-and-tone" class="md-nav__link">
+    <span class="md-ellipsis">
+      Edit color and tone
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#build-a-pipeline-with-optional-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      Build a pipeline with optional stages
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#train-the-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      Train the parameters
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#describe-a-stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      Describe a stage
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#receptive-field-and-crops" class="md-nav__link">
+    <span class="md-ellipsis">
+      Receptive field and crops
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#demosaicing" class="md-nav__link">
+    <span class="md-ellipsis">
+      Demosaicing
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="optional-stages">Optional stages</h1>
+<p>This page is for adding to a render: denoising, blur, sharpening and color or tone edits. Besides the 17 standard
+stages, MOD-ISP ships seven optional ones: two spatial filters, a sharpening stage and four color and tone edits.
+They are ordinary stages, subclasses of <code>modisp.Stage</code>. Insert them like any other stage
+(<a href="../02-pipelines/#remove-insert-and-replace-stages">02-pipelines.md</a>). None of them is part of <code>StandardPipeline</code>, so a
+default render does not change.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Registry name</th>
+<th>Goes</th>
+<th>Parameters (default)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BilateralDenoise</code></td>
+<td><code>bilateral_denoise</code></td>
+<td>after <code>demosaic</code></td>
+<td><code>sigma_spatial</code> (1.0), <code>sigma_range</code> (0.02), <code>radius</code></td>
+</tr>
+<tr>
+<td><code>GaussianBlur</code></td>
+<td><code>gaussian_blur</code></td>
+<td>anywhere</td>
+<td><code>sigma</code> (1.0), <code>radius</code></td>
+</tr>
+<tr>
+<td><code>UnsharpMask</code></td>
+<td><code>unsharp_mask</code></td>
+<td>after <code>xyz_to_prophoto</code> or <code>tone_map</code></td>
+<td><code>radius</code> (1.0), <code>amount</code> (0.5), <code>threshold</code> (0.0), <code>channels</code></td>
+</tr>
+<tr>
+<td><code>HighlightRecovery</code></td>
+<td><code>highlight_recovery</code></td>
+<td>before <code>tone_map</code></td>
+<td><code>strength</code> (0.0), <code>knee</code> (0.8)</td>
+</tr>
+<tr>
+<td><code>Saturation</code></td>
+<td><code>saturation</code></td>
+<td>after <code>xyz_to_prophoto</code> or <code>tone_map</code></td>
+<td><code>saturation</code> (1.0)</td>
+</tr>
+<tr>
+<td><code>Vibrance</code></td>
+<td><code>vibrance</code></td>
+<td>after <code>xyz_to_prophoto</code> or <code>tone_map</code></td>
+<td><code>amount</code> (0.0)</td>
+</tr>
+<tr>
+<td><code>LocalContrast</code></td>
+<td><code>local_contrast</code></td>
+<td>after <code>tone_map</code></td>
+<td><code>amount</code> (0.0), <code>sigma</code> (20.0), <code>radius</code></td>
+</tr>
+</tbody>
+</table>
+<p>All classes are in <code>modisp.modules</code>. <code>modisp.stage_class("saturation")</code> returns a class by name, and
+<code>modisp.list_stages(optional=True)</code> lists the seven registry names. The defaults of <code>Saturation</code>, <code>Vibrance</code>,
+<code>HighlightRecovery</code> and <code>LocalContrast</code> are the identity, so a stage inserted with no arguments leaves the image
+unchanged.</p>
+<h2 id="denoise-or-blur">Denoise or blur</h2>
+<p><code>BilateralDenoise</code> and <code>GaussianBlur</code> accept any number of channels and any color space. Raw sensor data has one
+channel, and the filters would mix its CFA positions. Put them after <code>demosaic</code>, on camera RGB.</p>
+<pre><code class="language-python">import modisp
+from modisp.modules import BilateralDenoise, GaussianBlur
+
+raw, meta = modisp.load_raw(&quot;photo.dng&quot;)
+pipe = modisp.StandardPipeline()
+pipe.insert_after(&quot;demosaic&quot;, BilateralDenoise(sigma_spatial=1.0, sigma_range=0.02))
+print(pipe.names()[3:6])
+# ['demosaic', 'bilateral_denoise', 'post_demosaic_operations']
+
+denoised = pipe(raw, meta, crop=modisp.Crop(1000, 1000, 256, 256))
+</code></pre>
+<p><code>sigma_range</code> is in the units of the input, here linear camera RGB in [0, 1]. A value between 0.01 and 0.05 is a
+reasonable range. Sensor noise grows with the signal, so one value smooths the shadows more than the highlights.</p>
+<p><code>radius</code> is the half-width of the window in pixels. It defaults to <code>ceil(2 * sigma_spatial)</code> for the bilateral
+filter and <code>ceil(3 * sigma)</code> for the blur, and is fixed when the stage is built.</p>
+<h2 id="sharpen">Sharpen</h2>
+<p><code>UnsharpMask</code> adds back the difference between the image and its Gaussian blur.</p>
+<ul>
+<li><code>channels="luminance"</code> (the default) takes the detail from luminance and adds it to every channel, so colors do
+  not shift.</li>
+<li><code>channels="per_channel"</code> sharpens each channel on its own.</li>
+<li><code>threshold</code> fades the effect out for details smaller than the given magnitude.</li>
+</ul>
+<pre><code class="language-python">from modisp.modules import UnsharpMask
+
+pipe = modisp.StandardPipeline()
+pipe.insert_after(&quot;tone_map&quot;, UnsharpMask(radius=1.0, amount=0.5))
+srgb = pipe(raw, meta)        # (1, 3, H, W)
+</code></pre>
+<p>The output is not clipped, so halos next to strong edges can leave [0, 1] until the later stages clip them.</p>
+<h2 id="edit-color-and-tone">Edit color and tone</h2>
+<p>These four stages take and return linear or tone-mapped ProPhoto RGB with three channels. They are valid anywhere
+between <code>xyz_to_prophoto</code> and <code>color_space_transform</code>.</p>
+<pre><code class="language-python">from modisp.modules import Saturation, Vibrance, HighlightRecovery, LocalContrast
+
+pipe = modisp.StandardPipeline()
+pipe.insert(&quot;tone_map&quot;, HighlightRecovery(strength=1.0, knee=0.8))
+pipe.insert_after(&quot;tone_map&quot;, Saturation(1.2))
+pipe.insert_after(&quot;saturation&quot;, Vibrance(0.5))             # stages are addressed by name
+pipe.insert_after(&quot;vibrance&quot;, LocalContrast(amount=0.5, sigma=20))
+srgb = pipe(raw, meta)        # (1, 3, H, W)
+</code></pre>
+<ul>
+<li><code>Saturation</code> scales the chroma around the luminance of the pixel. 0 gives gray, and values above 1 give more color.</li>
+<li><code>Vibrance</code> does the same with a gain that is largest for dull colors and falls to zero for vivid ones. A negative
+  amount mutes dull colors first.</li>
+<li><code>HighlightRecovery</code> compresses luminance above <code>knee</code> with a common gain on all channels, which keeps the hue. It
+  is most useful before <code>tone_map</code>, where scene-referred values can exceed 1.</li>
+<li><code>LocalContrast</code> is a clarity control: a gain from the difference between the log luminance and its blur. A large
+  <code>sigma</code> gives mid-scale contrast. Use <code>UnsharpMask</code> for fine detail.</li>
+</ul>
+<p>A stage in the wrong place raises a <code>modisp.StageCompatibilityWarning</code> that names the stage and the space it
+received. The render still runs.</p>
+<h2 id="build-a-pipeline-with-optional-stages">Build a pipeline with optional stages</h2>
+<p><code>modisp.Pipeline(modules=[...])</code> takes registered names and <code>(name, kwargs)</code> pairs
+(<a href="../02-pipelines/#build-a-pipeline-from-stage-names">02-pipelines.md</a>).</p>
+<pre><code class="language-python">pipe = modisp.Pipeline(modules=[
+    &quot;linearization&quot;, &quot;demosaic&quot;, (&quot;bilateral_denoise&quot;, {&quot;sigma_range&quot;: 0.05}), &quot;default_crop&quot;,
+    &quot;camera_to_xyz&quot;, &quot;xyz_to_prophoto&quot;, (&quot;saturation&quot;, {&quot;saturation&quot;: 1.3}),
+    &quot;color_space_transform&quot;, &quot;gamma_correction&quot;,
+])
+srgb = pipe(raw, meta)
+</code></pre>
+<p>A name that is not registered raises <code>modisp.UnknownStageError</code> with the closest name. To register a stage of your
+own, see <a href="../02-pipelines/#write-a-custom-stage">02-pipelines.md</a>.</p>
+<h2 id="train-the-parameters">Train the parameters</h2>
+<p>The parameters of every optional stage are <code>nn.Parameter</code>s. Pass <code>trainable=True</code> to give them gradients. Without it
+they are constants. <code>trainable</code> only sets <code>requires_grad</code>. It does not change <code>train()</code> or <code>eval()</code> mode
+(<a href="../05-gradients/#what-trainable-and-train-do">05-gradients.md</a>).</p>
+<pre><code class="language-python">import torch
+
+sat = Saturation(1.0, trainable=True)
+pipe = modisp.StandardPipeline().insert_after(&quot;tone_map&quot;, sat)
+crop = modisp.Crop(1000, 1000, 128, 128)
+target = modisp(raw, meta, crop=crop)
+loss = (pipe(raw, meta, crop=crop) - 0.9 * target).square().mean()
+loss.backward()
+print(sat.saturation.grad is not None)
+# True
+</code></pre>
+<h2 id="describe-a-stage">Describe a stage</h2>
+<p>Every optional stage has <code>describe()</code>, a dictionary of its name, group, color spaces, channel counts and the
+parameters with their default, range and step. <code>modisp.modules.supplemental.describe_all()</code> returns the list for all
+seven. Use it to build controls for the parameters.</p>
+<pre><code class="language-python">print(Saturation.describe()[&quot;params&quot;])
+# [{'name': 'saturation', 'default': 1.0, 'min': 0.0, 'max': 2.0, 'step': 0.01}]
+
+print(BilateralDenoise(sigma_spatial=1.5).receptive_field)
+# 3
+</code></pre>
+<h2 id="receptive-field-and-crops">Receptive field and crops</h2>
+<p>The spatial stages declare <code>receptive_field</code>, the number of neighboring pixels an output pixel depends on. It is the
+window radius for the filters and <code>LocalContrast</code>, and 0 for the pointwise color and tone stages. The crop planner
+reads it, so a crop rendered through a filter after <code>demosaic</code> equals the same pixels of the full render:</p>
+<pre><code class="language-python">pipe = modisp.StandardPipeline()
+pipe.insert_after(&quot;demosaic&quot;, BilateralDenoise())
+raw, meta = modisp.load_raw(&quot;im1.dng&quot;)
+full = pipe(raw, meta)
+part = pipe(raw, meta, crop=modisp.Crop(300, 500, 128, 128))
+print(float((part - full[..., 300:428, 500:628]).abs().max()))
+# 0.0
+</code></pre>
+<h2 id="demosaicing">Demosaicing</h2>
+<p>Demosaicing is not an optional stage. The standard <code>demosaic</code> stage has an <code>algorithm</code> option, <code>"ahd"</code> or
+<code>"bilinear"</code>. See <a href="../02-pipelines/#choose-the-demosaic-algorithm-and-spec">02-pipelines.md</a>.</p>
+<pre><code class="language-python">from modisp.modules import Demosaic
+
+srgb = modisp(&quot;photo.dng&quot;, demosaic=&quot;bilinear&quot;)                       # SDK-exact
+pipe = modisp.StandardPipeline(demosaic=&quot;ahd&quot;)
+pipe.replace(&quot;demosaic&quot;, Demosaic(algorithm=&quot;bilinear&quot;))              # or edit an existing pipeline
+</code></pre>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["navigation.top", "content.code.copy", "search.highlight"], "search": "../assets/javascripts/workers/search.f8cc74c7.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.60a45f97.min.js"></script>
+      
+    
+  </body>
+</html>
