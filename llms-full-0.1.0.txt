@@ -236,7 +236,7 @@ The text of README.md and of every page of docs/, in this order: README.md, docs
 
 <sup>1</sup>York University &nbsp;&nbsp; <sup>2</sup>University of Toronto &nbsp;&nbsp; <sup>*</sup>Equal contribution
 
-arXiv 2027
+arXiv 2026
 
 <p>
 <img src="https://img.shields.io/badge/Paper-arXiv%20(coming%20soon)-b31b1b?style=for-the-badge&logo=arxiv&logoColor=white" alt="Paper: arXiv, coming soon">

@@ -5,9 +5,9 @@
    "id": "dsc02172",
    "file": "dsc02172.dng",
    "camera": "SONY ILCE-7RM4",
-   "description": "Sony A7R IV (ILCE-7RM4): lantern under cherry blossoms; lens-correction warp, hue/sat map and look table. The authors added lens shading opcodes to this file for demonstration.",
+   "description": "Sony A7R IV (ILCE-7RM4): lantern under cherry blossoms; lens-correction warp, hue/sat map and look table. The authors added lens shading opcodes, a gain table map and RGB tables to this file for demonstration.",
    "cfa": "RGGB",
-   "size_mb": 7.9,
+   "size_mb": 9.4,
    "license": "Photo by the authors",
    "source_url_text": "the authors' own photograph",
    "features": [
@@ -33,12 +33,12 @@
     "rawpy": {
      "status": "ok",
      "note": "rawpy 0.27 / LibRaw 0.22: use_camera_wb, 8-bit, adjust_maximum_thr=0.75; other args default; not the paper wrapper; resized 3152x2090 -> 3120x2080 (same aspect)",
-     "psnr_vs_sdk_db": 14.92
+     "psnr_vs_sdk_db": 14.64
     },
     "darktable": {
      "status": "ok",
      "note": "darktable-cli default settings, empty config dir; not the paper wrapper",
-     "psnr_vs_sdk_db": 26.07
+     "psnr_vs_sdk_db": 25.96
     }
    },
    "thumb": "dsc02172/thumb.jpg"

@@ -312,7 +312,7 @@ window.MODISP_SCENES = {
  ],
  "tourScenes": [
   "dsc02172",
-  "flower",
+  "pixel8pro",
   "bird"
  ]
 };

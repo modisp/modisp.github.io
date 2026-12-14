@@ -338,7 +338,22 @@
       }
     });
     (ex.init || []).forEach(function (r) { var n = svg.querySelector('#' + r.id); if (n && tgt[r.id]) tgt[r.id].text0 = r.text; });
+    ghostBuild();
   }
+
+  /* ghost: before the first animated step starts, a faint copy of the figure's final frame, so the card shows the result that is coming.
+     A clone of the svg taken at the end of the example. It fades out completely before the step's first event (about .4 s ahead, over
+     up to .8 s; shorter when the lead-in is short), so the real animation starts on an empty figure and the two never overlap.
+     Its opacity is a function of the clock (applyAt), so scrubbing back brings it back. */
+  var ghost = null, ghostA = 0, ghostB = 0, GHOST = .26;
+  function ghostBuild() {
+    ghost = null; var s = steps.filter(function (q) { return q.anim; })[0];
+    if (reduced || !svg || !s) return;
+    evalSvg(ex.end); ghost = svg.cloneNode(true); evalSvg(0);
+    ghost.removeAttribute('id'); ghost.classList.add('lib-ghost'); ghost.setAttribute('aria-hidden', 'true'); fig.appendChild(ghost);
+    ghostB = Math.max(s.vs - .4, s.vs * .5); ghostA = ghostB - Math.min(.8, ghostB * .7);
+  }
+  function ghostAt(t) { if (ghost) ghost.style.opacity = (GHOST * (1 - EASE.inout(clamp((t - ghostA) / (ghostB - ghostA), 0, 1)))).toFixed(3); }
 
   function evalSvg(t) {
     var S = {}, id;
@@ -453,7 +468,7 @@
     caret.classList.toggle('is-park', pAct >= 1 && !reduced && want);
   }
   function applyAt(t, smooth) {
-    tNow = t; if (!ex) return; evalCode(t, smooth); evalSvg(t); updateText(); updateScrub();
+    tNow = t; if (!ex) return; evalCode(t, smooth); evalSvg(t); ghostAt(t); updateText(); updateScrub();
     prog.style.setProperty('--prog', clamp(t / total, 0, 1).toFixed(3));
   }
 

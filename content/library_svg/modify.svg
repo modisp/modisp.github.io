@@ -11,7 +11,7 @@
 <clipPath id="modify-c3"><rect x="448" y="210" width="168" height="112" rx="4"/></clipPath>
 </defs>
 
-<!-- line 3: the pipeline, edited in place from here on -->
+<!-- line 2: the pipeline, edited in place from here on -->
 <rect id="cont" class="f-cont" x="170" y="52" width="410" height="64" rx="10"/>
 <path id="tab" class="f-tab" d="M170 52V32Q170 24 178 24H250Q258 24 258 32V52Z"/><text id="tab-t" class="f-tab-t" x="180" y="44">Pipeline</text>
 <g id="chipL"><rect class="f-chip" x="180" y="60" width="46" height="48" rx="6"/><text class="f-tb" style="font-size:16px" x="203" y="89" text-anchor="middle">1&#8211;11</text></g>
@@ -19,7 +19,7 @@
 <g id="st13"><rect class="f-stage" x="364" y="60" width="156" height="48" rx="6"/><path class="f-badge" d="M370 60H398V108H370Q364 108 364 102V66Q364 60 370 60Z"/><text class="f-badge-t" x="381" y="90.0" text-anchor="middle">13</text><text class="f-t" x="406" y="90.0">tone_map</text></g>
 <g id="chipR"><rect class="f-chip" x="524" y="60" width="46" height="48" rx="6"/><text class="f-tb" style="font-size:16px" x="547" y="89" text-anchor="middle">14&#8211;17</text></g>
 <rect id="flash" class="f-modisp-flash" x="170" y="52" width="410" height="64" rx="10"/>
-<!-- line 4: raw mosaic in, output leaves on the right and drops straight into its slot -->
+<!-- line 3: raw mosaic in, output leaves on the right and drops straight into its slot -->
 <g id="dng"><image style="image-rendering:auto" href="assets/library/r18_modify_mosaic.png" class="f-pix" x="36" y="52" width="96" height="64" preserveAspectRatio="none" clip-path="url(#cl-raw)"/><rect class="f-frame" x="36" y="52" width="96" height="64" rx="4"/><g class="f-dng" transform="translate(28 42.67) scale(0.567)"><g transform="translate(-1.47 -1.68) scale(0.105)"><defs>
     <linearGradient id="dng_ring_modify1" x1="0%" y1="20%" x2="100%" y2="80%">
       <stop offset="0%" stop-color="#8ab0ff" />
@@ -62,18 +62,18 @@
 <path id="a-out" class="f-arrow" marker-end="url(#f-ah)" d="M583 84H596Q602 84 602 90V170Q602 176 596 176H538Q532 176 532 182V198"/>
 <path id="a-out2" class="f-arrow" marker-end="url(#f-ah)" d="M583 84H596Q602 84 602 90V170Q602 176 596 176H538Q532 176 532 182V198"/>
 <g id="out"><g clip-path="url(#modify-c1)"><image id="img-out1" x="448" y="210" width="168" height="112" preserveAspectRatio="xMidYMid slice"/></g><rect class="f-frame" x="448" y="210" width="168" height="112" rx="5"/><text class="f-t" x="532.0" y="344" text-anchor="middle">before</text></g>
-<!-- line 5: throw tone_map out of the same pipeline -->
+<!-- line 4: throw tone_map out of the same pipeline -->
 <g id="slot13"><rect class="f-dash" x="364" y="60" width="156" height="48" rx="6"/><text class="f-muted" x="377" y="90">13</text></g>
 <g id="remgrp"><g id="remblk"><rect class="f-rem" x="364" y="60" width="156" height="48" rx="6"/><path class="f-rem-badge" d="M370 60H398V108H370Q364 108 364 102V66Q364 60 370 60Z"/><text class="f-badge-t" x="381" y="90.0" text-anchor="middle">13</text><text class="f-t" x="406" y="90.0">tone_map</text></g>
 <g id="xmark"><path class="f-strike" style="stroke-width:3" d="M368 64L516 104"/><path class="f-strike" style="stroke-width:3" d="M516 64L368 104"/></g></g>
 <path id="remarr" class="f-arrow-rem" marker-end="url(#f-ah-rem)" d="M442 119Q440 176 346 178"/>
 <text id="remt" class="f-rem-t" x="334" y="184" text-anchor="end">remove</text>
-<!-- line 6: my_tone_net comes in from below -->
+<!-- line 5: my_tone_net comes in from below -->
 <path id="insarr" class="f-arrow-ins" marker-end="url(#f-ah-ins)" d="M442 150V128"/>
 <g id="insblk"><g id="insblk-i"><rect class="f-ins" x="364" y="60" width="156" height="48" rx="6"/><path class="f-ins-badge" d="M370 60H398V108H370Q364 108 364 102V66Q364 60 370 60Z"/><text class="f-badge-t" x="381" y="90.0" text-anchor="middle">13</text><text class="f-t" x="406" y="90.0">my_tone_net</text></g></g>
-<!-- line 7: run again, output drops into the after slot -->
+<!-- line 6: run again, output drops into the after slot -->
 <g id="out2"><g clip-path="url(#modify-c2)"><image id="img-out2" x="448" y="210" width="168" height="112" preserveAspectRatio="xMidYMid slice"/></g><rect class="f-frame" x="448" y="210" width="168" height="112" rx="5"/><text class="f-t" x="532.0" y="344" text-anchor="middle">after</text></g>
-<!-- line 8: before - after = difference -->
+<!-- line 7: before - after = difference -->
 <text id="equals" x="426" y="280.0" text-anchor="middle" style="font-family:'STIX Two Text','Times New Roman',Times,'Liberation Serif','Noto Serif','DejaVu Serif',serif;font-size:44px;fill:var(--fig-ink,#111317)">=</text>
 <text id="minus" x="214" y="280.0" text-anchor="middle" style="font-family:'STIX Two Text','Times New Roman',Times,'Liberation Serif','Noto Serif','DejaVu Serif',serif;font-size:44px;fill:var(--fig-ink,#111317)">&#8722;</text>
 <g id="diff"><g clip-path="url(#modify-c3)"><image id="img-diff" x="448" y="210" width="168" height="112" preserveAspectRatio="xMidYMid slice"/></g><rect class="f-frame" x="448" y="210" width="168" height="112" rx="5"/><text class="f-t" x="532.0" y="344" text-anchor="middle">difference</text></g>

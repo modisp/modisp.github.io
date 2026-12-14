@@ -60,9 +60,9 @@ main { display: block; }
 .lib-props__ico { flex: none; width: 20px; height: 20px; margin-top: calc((1lh - 20px) / 2); fill: none; stroke: var(--ok); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .lib-props strong { font-weight: 600; color: var(--ink-1); }
 .lib-props__tip { cursor: help; text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-color: var(--ink-4); border-radius: var(--r-1); }
-/* small lead-in above the library examples; a label, not a heading */
-.lib-lead { margin-top: var(--s-6); font-size: var(--t-caption); line-height: var(--lh-caption); font-weight: 600; color: var(--ink-1); }
-.lib-lead + .lib-card { margin-top: var(--s-2); }
+/* sub-heading above the library examples: between the section h2 and the body text */
+.lib-lead { margin-top: var(--s-6); font-size: var(--t-lead); line-height: var(--lh-h3); font-weight: 600; letter-spacing: var(--tr-h2); color: var(--ink-1); text-wrap: balance; }
+.lib-lead + .lib-card { margin-top: var(--s-3); }
 .section__media { margin-top: var(--s-5); }
 .demo__nojs { padding: var(--s-5); }
 .note { margin-top: var(--s-3); font-size: var(--t-caption); line-height: var(--lh-caption); color: var(--ink-2); }

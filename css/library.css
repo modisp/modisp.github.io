@@ -197,6 +197,9 @@ a.lib-get__item:focus-visible { outline: var(--bw-sel) solid var(--focus); outli
 .lib-fig { flex: 1 1 0; min-height: 0; display: grid; place-items: center; padding: 8px 16px 0; }
 .lib-vis svg { display: block; width: 100%; height: 100%; max-width: 640px; }
 .lib-vis svg text { user-select: none; -webkit-user-select: none; }
+/* the ghost of the first frame sits over the figure in the same grid cell */
+.lib-fig > svg { grid-area: 1 / 1; }
+.lib-ghost { pointer-events: none; }
 /* gradient path in Train: dashes keep flowing along the path, which runs backwards through the network */
 .lib-vis .flow { animation: lib-flow 700ms linear infinite; }
 /* ---- library figures: one look for all eight SVGs, after the paper's figures (serif labels, #A7C4FF MOD-ISP with

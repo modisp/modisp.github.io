@@ -199,6 +199,9 @@
   var ctl = el('div', 'd-ctl'); ctl.hidden = true; ctl.setAttribute('role', 'group'); ctl.setAttribute('aria-label', 'Automatic adjustment'); ctl.appendChild(play); ctl.appendChild(stopBtn);
   var editorLink = el('a', 'btn d-open', 'Open advanced demo'); editorLink.setAttribute('data-advanced-demo', ''); editorLink.hidden = !window.MODISP_ADVANCED_DEMO;
   after.textContent = ''; after.appendChild(note); after.appendChild(editorLink);
+  // "Try me" beside the title while the automatic adjustment runs: an invitation to take over
+  var tryMe = el('span', 'demo-head__try'); tryMe.hidden = true; tryMe.setAttribute('aria-hidden', 'true'); tryMe.appendChild(icon('auto')); tryMe.appendChild(el('span', null, 'Try me'));
+  var headLead = section && section.querySelector('.demo-head__lead'); if (headLead) headLead.appendChild(tryMe);
   // the auto-adjust controls sit in the heading row, before Tutorial
   var tools = document.getElementById('demo-tools'); if (tools) tools.insertBefore(ctl, tools.firstChild); else after.appendChild(ctl);
   // on a phone the heading row and the picture are pinned at the top (css: .d-view top), so the picture needs its height
@@ -275,7 +278,7 @@
     if (bz) {
       var g = geo(), dpr = window.devicePixelRatio || 1;
       show = g.fw * T.k * dpr > bz[0] * 1.05;
-      if (show) labZ.textContent = 'The ' + rinfo(S.rid).label + ' render is stored as a ' + bz[0] + ' pixel wide JPEG, so zooming in enlarges it and it looks softer than MOD-ISP';
+      if (show) labZ.textContent = 'The ' + rinfo(S.rid).label + ' render is stored ' + bz[0] + ' pixels wide, so zoomed in it looks softer than MOD-ISP';
     }
     labZ.hidden = !show; labZ.classList.toggle('is-left', S.cmp === 'side');
   }
@@ -333,6 +336,7 @@
   function compareNote() { if (S.cmp !== 'off') setNote(rinfo(S.rid).note); }
   function setCompare(mode, user, quiet) {
     if (mode !== 'off' && !canCompare()) return;
+    if (user && mode !== 'off') stopTour(cmpBtn);      // opening compare is the visitor taking over; the tour's own steps never pass user
     var was = S.cmp;
     if (mode !== 'off') { heatHide(); flipHide(); }
     if (mode !== 'off' && was === 'off') { S.prevStage = S.stage; if (S.stage !== FINAL) selectStage(FINAL, false, true); }
@@ -1422,6 +1426,7 @@
       adv = { kind: kind, opener: btn, scroll: scroll, body: body }; var bk = sheet.querySelector('.m-back'), bw = S.tab === 'info' ? 'Information' : 'Metadata'; bk.lastChild.textContent = bw; bk.setAttribute('aria-label', 'Back to ' + bw.toLowerCase()); beginAnim(); pMain.classList.add('is-out'); sheet.hidden = false; sheet.classList.add('is-in'); frame.classList.add('is-adv');
       Array.prototype.forEach.call(panel.querySelectorAll('[data-adv]'), function (b) { if (b.classList.contains('adv-btn')) b.setAttribute('aria-expanded', b.getAttribute('data-adv') === kind ? 'true' : 'false'); });
       void sheetHost.offsetWidth;
+      floatUi();
       settled().then(function () {      // the editors measure their box on mount, so wait for the panel's final size
         if (!adv || adv.kind !== kind) return;
         try { var b = kind === 'whitepoint' ? whitePointBinding() : kind === 'illum' ? illumBinding(btn) : toneBinding(); Object.assign(adv, b); sheetAuto.set(!adv.modified()); }
@@ -1438,6 +1443,7 @@
     sheetHost.firstChild.textContent = ''; sheet.hidden = true; sheet.classList.remove('is-in'); pMain.classList.remove('is-out'); frame.classList.remove('is-adv');
     Array.prototype.forEach.call(panel.querySelectorAll('.adv-btn'), function (b) { b.setAttribute('aria-expanded', 'false'); });
     if (a.body) a.body.scrollTop = a.scroll || 0;
+    floatUi();
     if (focusBack && a.opener && a.opener.isConnected) a.opener.focus();
   }
 
@@ -1910,13 +1916,22 @@
     play.hidden = live; stopBtn.hidden = !live;
     if (!live) playC.progress(0);
     if (state === 'finished') curPop();
-    floatLive = live; floatUi();
+    tryMe.hidden = !live; floatLive = live; floatUi();
   }
   /* Phones: while it runs, a large Stop button floats at the bottom of the window so it stays in reach wherever the page is scrolled. */
   var floatLive = false, floatStop = el('button', 'btn btn--primary d-autostop'); floatStop.type = 'button'; floatStop.hidden = true;
   floatStop.setAttribute('aria-label', AUTO_NAMES.stop); floatStop.appendChild(icon('stop')); floatStop.appendChild(el('span', null, 'Stop auto interact'));
   document.body.appendChild(floatStop);
-  function floatUi() { if (floatStop) floatStop.hidden = !(floatLive && isMob() && act.on); }
+  /* Phones: while the Tone curve or White point editor is open, the same kind of floating button closes it, since the sheet's own Back
+     button scrolls out of view and the plot takes every touch on it. */
+  var floatClose = el('button', 'btn btn--primary d-autostop d-advclose'); floatClose.type = 'button'; floatClose.hidden = true;
+  floatClose.setAttribute('aria-label', 'Close the editor and go back to the metadata'); floatClose.appendChild(icon('close')); floatClose.appendChild(el('span', null, 'Close editor'));
+  document.body.appendChild(floatClose);
+  floatClose.addEventListener('click', function () { closeAdvanced(true); });
+  function floatUi() {
+    if (floatStop) floatStop.hidden = !(floatLive && isMob() && act.on);
+    floatClose.hidden = !(adv && isMob() && act.on);
+  }
   /* What takes the demo over from the tour: changing a metadata control (press, key, changed value or tap there), opening another
      scene or file, or the Stop buttons. Hovering, scrolling the page, switching stages, clicking or panning the picture and the rest
      of the panel (tabs, section headings, More sections) leave it running. A touch counts only as a tap (click) or when it moves

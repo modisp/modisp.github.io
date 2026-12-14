@@ -117,6 +117,34 @@
     active.now = function () { return { n: n, of: list.length, title: typeof list[n].t === 'function' ? list[n].t() : list[n].t, target: target }; };
     show();
   }
+  /* First visit: a small bubble points at Tutorial until it is opened or closed; the choice is remembered. Above the heading row
+     on a wide page (nothing there to cover), below it on a phone (the row is pinned to the top of the window). */
+  (function hint() {
+    var KEY = 'modisp.tutorialHint', head = btn.closest('.demo-head'); if (!head) return;
+    try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+    var b = document.createElement('div'), x = document.createElement('button'), shownOnce = false, io;
+    b.className = 'tut-hint'; b.hidden = true; b.setAttribute('role', 'note');
+    b.innerHTML = '<strong>Recommended</strong><span>New here? Start with the tutorial</span>';
+    x.type = 'button'; x.className = 'tut-hint__x'; x.setAttribute('aria-label', 'Dismiss the tutorial hint'); x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+    b.appendChild(x); head.appendChild(b);
+    function aim() { var r = btn.getBoundingClientRect(), h = head.getBoundingClientRect(); b.style.setProperty('--ax', Math.round(h.right - r.left - r.width / 2) + 'px'); }
+    function done() {
+      if (!b.parentNode) return; b.remove(); if (io) io.disconnect(); removeEventListener('resize', aim);
+      try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    }
+    x.addEventListener('click', function () { done(); });
+    btn.addEventListener('click', done, true);
+    var sec = head.closest('.demo'); if (sec) sec.addEventListener('pointerdown', function (e) { if (!b.contains(e.target)) done(); }, true);      // any press in the demo
+    function open() {
+      if (shownOnce || !shown(btn) || active) return; shownOnce = true; aim(); b.hidden = false; addEventListener('resize', aim);
+    }
+    if (window.IntersectionObserver) {
+      var t = 0; io = new IntersectionObserver(function (es) {
+        clearTimeout(t); if (es[es.length - 1].isIntersecting && !shownOnce) t = setTimeout(open, 1200);
+      }, { threshold: 1 });
+      io.observe(head);
+    }
+  })();
   btn.addEventListener('click', run);
   window.MODISP = window.MODISP || {}; MODISP.tutorial = { run: run, end: end, now: function () { return active ? active.now() : null; } };
 })();

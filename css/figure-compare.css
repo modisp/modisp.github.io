@@ -12,7 +12,7 @@
 .fc__ctl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-6); }
 .fc__ctl:not(:empty) { margin-bottom: var(--s-4); }
 .fc__head { margin-bottom: var(--s-2); }
-/* the figure: padded evenly, with a caption row under the images; Grid, Slider and Blink share one height, so the frame never holds blank reserve space. */
+/* the figure: padded evenly, with a caption row under the images; Grid and Slider share one height, so the frame never holds blank reserve space. */
 .fc__frame { padding: var(--s-5) 0 var(--s-3); background: var(--surface-0); }
 .fc__fig { position: relative; display: flex; flex-direction: column; justify-content: center; }   /* centres a short grid only if the frame is held at the 260px floor */
 /* figure footer: the "Show heatmaps" checkbox on the left, the error-scale caption on the right (shown only while a heatmap or the colour bar is hovered or focused; its space is always reserved) */
@@ -39,7 +39,6 @@
 .fc__tr { display: flex; align-items: center; justify-content: flex-end; margin-left: auto; min-width: 0; }
 .fc__tr .zoom-pill { position: static; opacity: 1; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0; }
 .fc__tr .zoom-pill[hidden] { display: none; }
-.fc__tools .fc__blinkctl { padding-left: var(--s-4); border-left: var(--bw) solid var(--hairline-strong); }
 .fc__row { display: flex; align-items: center; gap: var(--s-3); min-height: 44px; }
 .fc__rlab { flex: none; font-size: var(--fc-lab); line-height: 1.3; font-weight: 600; letter-spacing: var(--tr-ui); color: var(--ink-1); }
 .fc__head { display: flex; align-items: baseline; }
@@ -112,7 +111,6 @@
 /* slider: one box, three layers, two handles */
 .fc__sbox { --fc-sw: 700px; position: relative; height: 600px; overflow: hidden; border-radius: var(--r-2); touch-action: pan-y; }
 .fc__stage.is-slider:not(.is-zoomed) .fc__sbox { cursor: ew-resize; }
-.fc__stage.is-blink .fc__world { background: var(--surface-1); }
 .fc__stage.is-zoomed .fc__sbox { cursor: grab; }
 .fc.is-drag .fc__stage.is-zoomed .fc__sbox { cursor: grabbing; }
 .fc__world { position: absolute; overflow: hidden; transform-origin: 50% 50%; background: var(--surface-1); will-change: transform; }
@@ -153,24 +151,13 @@
 .fc__cbar-body { display: flex; align-items: stretch; gap: var(--s-2); height: var(--ch, 120px); }
 .fc__cbar-grad { flex: none; width: 14px; border-radius: var(--r-1); border: var(--bw) solid var(--hairline); background: linear-gradient(0deg, #000004, #1b0c41 10%, #420a68 20%, #6a176e 30%, #932667 40%, #bc3754 50%, #dd513a 60%, #f37819 70%, #fca50a 80%, #f6d746 90%, #fcffa4); }   /* the same inferno stops the page uses to colour the error maps */
 .fc__cbar-ticks { display: flex; flex-direction: column; justify-content: space-between; font: 400 var(--fc-tick)/1.2 var(--font-mono); font-feature-settings: "tnum" 1, "zero" 1; color: var(--ink-2); }
-/* the paper's metric for an image (PSNR or angular error), under it in the grid and as a second line in the slider and blink tags */
+/* the paper's metric for an image (PSNR or angular error), under it in the grid and as a second line in the slider tags */
 .fc__metric { margin-top: calc(-1 * var(--s-1)); font-size: var(--fc-small); line-height: 1.3; font-weight: 500; color: var(--ink-1); font-variant-numeric: tabular-nums; letter-spacing: var(--tr-ui); }
 .fc__tag { flex-direction: column; }
 .fc__tagm { display: block; font-size: 0.8125rem; line-height: 1.25; font-weight: 500; font-variant-numeric: tabular-nums; }
-.fc__btag .fc__tagm { margin-top: 1px; }
 .fc__l.is-fail { visibility: hidden; }
 .fc__help { font-size: var(--fc-small); line-height: 1.4; color: var(--ink-3); text-align: right; }
 
-/* blink: one image dissolving between baseline and MOD-ISP, with a pause button and a manual choice */
-.fc__blinkctl { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
-.fc__bsw { width: 200px; }
-.fc__btag { transform: none; max-width: calc(100% - 24px); text-align: left; display: flex; flex-direction: column; gap: 1px; padding: 6px 12px 7px; border: 2px dashed var(--base-ink); background: color-mix(in srgb, var(--base) 22%, var(--surface-1)); color: var(--ink-1); font-weight: 500; font-size: var(--fc-small); }
-.fc__btag.fc__tag--ours { border: 2px solid var(--ours); background: color-mix(in srgb, var(--ours) 16%, var(--surface-1)); color: var(--ink-1); }
-.fc__btag-k { font-size: 0.75rem; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--base-ink); }
-.fc__btag.fc__tag--ours .fc__btag-k { color: var(--ours-ink); }
-.fc__stage.is-blink .fc__sbox { cursor: pointer; }
-.fc__stage.is-blink .fc__edge { border: 3px dashed var(--base-ink); }
-.fc__stage.is-blink.is-shown-ours .fc__edge { border: 3px solid var(--ours); }
 
 .fc__capline { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-5); }
 .fc__caption { flex: 1 1 auto; margin: 0; max-width: var(--w-read); font-size: var(--fc-cap); line-height: 1.5; font-weight: 500; color: var(--ink-1); }
@@ -216,22 +203,18 @@
   .fc__cbar .fc__lab { justify-content: flex-start; }
   .fc__cbar-ticks { font-size: 0.875rem; }
 
-  /* slider and blink: full frame width, aspect ratio kept, 44px grips, tags wrapped inside their segment */
+  /* slider: full frame width, aspect ratio kept, 44px grips, tags wrapped inside their segment */
   .fc__sbox { --fc-sw: 9999px; }
-  .fc__tag { top: 8px; min-height: 28px; padding: 4px 5px; font-size: 0.875rem; letter-spacing: -0.01em; max-width: none; text-align: left; transform: none; overflow-wrap: anywhere; }
-  .fc__btag { max-width: calc(100% - 16px); }
+  .fc__tag { top: 8px; min-height: 28px; padding: 4px 5px; font-size: 0.875rem; letter-spacing: -0.01em; max-width: none; text-align: left; transform: none; width: max-content; }
   .fc__handle { width: 44px; }
   .fc__line { left: 21px; }
   .fc__grip { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
 
-  /* view toolbar: View switch on the first row, blink controls and zoom hint on the second */
+  /* view toolbar: View switch on the first row, zoom hint on the second */
   .fc__tools { flex-direction: column; align-items: stretch; gap: var(--s-3); padding: var(--s-3) 0; }
   .fc__tl { flex-direction: column; align-items: stretch; gap: var(--s-1); width: 100%; }
   .fc__tl .switch { min-height: 44px; }
   .fc__tl .switch__tab { min-height: 40px; }
-  .fc__tools .fc__blinkctl { padding-left: 0; border-left: 0; flex-wrap: nowrap; gap: var(--s-2); }
-  .fc__bsw { flex: 1 1 auto; width: auto; min-width: 0; }
-  .fc__bsw .switch__tab { min-height: 38px; font-size: 0.875rem; }
   .fc__tr { margin-left: 0; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
   .fc__help { text-align: left; }
   .fc__tr .zoom-pill { margin-left: auto; }
@@ -244,13 +227,12 @@
 @media (pointer: coarse) { .fc__tr .zoom-pill__fit { min-height: 44px; } }
 @media (max-width: 399px) { .fc__tag { font-size: 0.8125rem; padding: 4px 4px; letter-spacing: -0.02em; } }
 
-/* phone: each label is a chip inside its own tile (bottom-left of the image); slider and blink tags are small chips at the bottom corners */
+/* phone: each label is a chip inside its own tile (bottom-left of the image); slider tags are small chips at the bottom corners */
 @media (max-width: 767px) {
   .fc__tile { position: relative; }
   .fc__tile:not(.fc__cbar) .fc__lab:not(.fc__lab--head) { position: absolute; left: 4px; bottom: 4px; z-index: 3; flex: none; min-height: 0; max-width: calc(100% - 8px); padding: 2px 5px; border-radius: var(--r-1); background: rgb(var(--glass-rgb) / .88); font-size: 0.75rem; line-height: 1.25; font-weight: 500; text-wrap: pretty; pointer-events: none; }
   .fc__tile:not(.fc__cbar) .fc__lab:not(.fc__lab--head) span { display: inline; }
   .fc__lab--head span { font-size: 0.8125rem; line-height: 17px; }
-  .fc__btag { top: 8px; bottom: auto; }
   .fc__tag { top: auto; bottom: 6px; min-height: 0; padding: 2px 5px; font-size: 0.75rem; line-height: 1.2; letter-spacing: 0; background: rgb(var(--glass-rgb) / .8); }
   .fc__tag--ours { background: var(--ours-tint); }
 }

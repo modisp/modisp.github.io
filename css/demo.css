@@ -423,6 +423,9 @@ body [data-advanced-demo][hidden] { display: none !important; }
 .d-autostop[hidden] { display: none; }
 @media (max-width: 639px) { .d-autostop { bottom: calc(var(--nav-inset, 12px) + var(--nav-h, 52px) + 12px + env(safe-area-inset-bottom, 0px)); } }   /* above the bottom nav pill */
 .d-autostop svg { width: 20px; height: 20px; fill: currentColor; stroke: none; flex: none; }
+.d-advclose svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.d-advclose[hidden] { display: none; }
+@media (min-width: 640px) { .d-advclose { display: none; } }
 
 /* ------------------------------------------------------------ tablet */
 @media (max-width: 1023px) {
@@ -498,8 +501,21 @@ body [data-advanced-demo][hidden] { display: none !important; }
   .d-strip__label { border-right: 0; padding-right: 0; }
   .d-strip__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .d-strip__nav { grid-column: 2; }
-  .d-cmp { padding: 0 8px; } .d-cmp span { display: none; }
-  .d-bar--r { top: 52px; } .d-bar__pre { display: none; } .d-bar { overflow-x: auto; }
+  /* compare on a phone: the exit button and the baseline picker share the top row, the view picker sits at the bottom, and the two
+     name chips (MOD-ISP, baseline) are small and tucked under the top row, so the picture keeps most of its height */
+  /* editors: side gutters beside the plot, which takes every touch on it, so a vertical swipe there still scrolls the page */
+  .demo-adv:not(.is-illum) .edwin-body { padding-inline: 32px; }
+  .d-cmp { left: 8px; top: 8px; padding: 0 8px; } .d-cmp span { display: none; }
+  .d-bar { overflow: visible; max-width: calc(100% - 16px); }
+  .d-bar__pre { display: none; }
+  .d-bar--r { top: 12px; left: 56px; right: 8px; transform: none; max-width: none; }
+  .d-bar--m { bottom: 8px; }
+  .d-view.is-cmp .d-chip { display: none; }
+  .d-bar__btn { height: 32px; padding: 0 10px; font-size: var(--t-small); }
+  .d-bar--r .d-bar__btn { flex: 1 1 0; min-width: 0; justify-content: center; padding: 0 4px; }
+  .d-label { top: 50px; height: 20px; padding: 0 6px; font-size: 12px; }
+  .d-label--a { left: 8px; } .d-label--b { right: 8px; } .d-label--b.is-left { left: 8px; }
+  .d-label--note { top: auto; bottom: 48px; height: auto; max-width: calc(100% - 16px); padding: 3px 6px; line-height: 16px; }
   .demo-after { flex-wrap: wrap; } .d-note { flex-basis: 100%; }
   .m-cols { grid-template-columns: minmax(0, 1fr); height: auto; }
   .m-cols .m-sec { border-right: 0; border-bottom: var(--bw) solid var(--hairline); }
@@ -572,6 +588,33 @@ body [data-advanced-demo][hidden] { display: none !important; }
   background: var(--ink-1); color: var(--paper); border-radius: var(--r-1); box-shadow: var(--shadow-float);
   font-size: var(--t-small); line-height: 1.45; font-weight: 500; text-wrap: pretty; }
 .demo-about[hidden] { display: none; }
+/* "Try me" while Auto interact runs: a quiet hint with the hand icon, next to the title */
+.demo-head__try { display: inline-flex; align-items: center; gap: 5px; font: 500 var(--t-ui)/1 var(--font-text); color: var(--ink-3); white-space: nowrap; }
+.demo-head__try[hidden] { display: none; }
+.demo-head__try svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transform-origin: 40% 90%; animation: try-nudge 2.4s var(--ease-std) infinite; }
+@keyframes try-nudge { 0%, 60%, 100% { transform: none; } 70% { transform: rotate(-12deg); } 80% { transform: rotate(6deg); } 90% { transform: rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .demo-head__try svg { animation: none; } }
+/* first visit: a bubble pointing at Tutorial. Above the row on a wide page, below it on a phone. */
+.tut-hint { position: absolute; z-index: 41; right: 0; bottom: calc(100% + 10px); width: max-content; max-width: min(240px, calc(100vw - 32px)); box-sizing: border-box; display: grid; gap: 2px; padding: 9px 34px 9px 12px;
+  background: var(--ink-1); color: var(--paper); border-radius: var(--r-2, 8px); box-shadow: var(--shadow-float); font-size: var(--t-small); line-height: 1.35; animation: tut-in var(--dur-base, 240ms) var(--ease-std) both; }
+.tut-hint[hidden] { display: none; }
+.tut-hint strong { font-weight: 600; font-size: var(--t-ui); }
+.tut-hint::after { content: ""; position: absolute; right: calc(var(--ax, 40px) - 6px); top: 100%; width: 12px; height: 12px; background: inherit; transform: translateY(-6px) rotate(45deg); border-radius: 0 0 2px 0; }
+.tut-hint__x { position: absolute; top: 2px; right: 2px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r-1); background: none; color: inherit; opacity: .75; cursor: pointer; }
+.tut-hint__x svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+@media (hover: hover) { .tut-hint__x:hover { opacity: 1; } }
+@keyframes tut-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .tut-hint { animation: none; } }
+@media (max-width: 639px) {
+  /* in the pinned row itself, as a second line under it, so it never covers the scene bar or the picture */
+  .demo-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s-2); }
+  .demo-head__lead { gap: 8px; }
+  .demo-head__try { font-size: var(--t-small); gap: 4px; }
+  .demo-head .demo-head__title { flex: none; }
+  .tut-hint { position: relative; right: auto; bottom: auto; grid-column: 1 / -1; width: auto; max-width: none; margin: 8px 0 4px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; padding: 6px 36px 6px 10px; }
+  .tut-hint::after { top: auto; bottom: 100%; transform: translateY(6px) rotate(45deg); border-radius: 2px 0 0 0; }
+  @keyframes tut-in { from { opacity: 0; transform: translateY(-4px); } }
+}
 /* Tutorial and the auto-adjust controls share the right end of the heading row */
 .demo-head__tools { display: flex; align-items: center; gap: 4px; flex: none; }
 .demo-head__tools .d-ctl { margin-right: 4px; }

@@ -8,14 +8,13 @@
   var el = K.el, clamp = K.clamp;
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var MODES = [['grid', 'Grid'], ['slider', 'Slider'], ['blink', 'Blink']];
-  var CYCLE = [.4, .05, .4, .05];                  // blink: ~400 ms per frame with a short dissolve, in seconds
+  var MODES = [['grid', 'Grid'], ['slider', 'Slider']];
   var GRIP = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 8l-4 4 4 4M14.5 8l4 4-4 4"/></svg>';
   var GAP = 0.04;                                  // the two handles stay at least 4% of the image apart
   var lerp = function (a, b, p) { return a + (b - a) * p; };
   var mobQ = matchMedia('(max-width: 767px)'), coarseQ = matchMedia('(pointer: coarse)');   // phone layout: 2-column grid, full-width slider
   var isMob = function () { return mobQ.matches; };
-  var HELP_FINE = 'Click an image, then scroll to zoom them together. Drag to pan.', HELP_TOUCH = 'Pinch to zoom, drag to pan.', HELP_BLINK = 'Press and hold the image to see the other one.';
+  var HELP_FINE = 'Click an image, then scroll to zoom them together. Drag to pan.', HELP_TOUCH = 'Pinch to zoom, drag to pan.';
 
   /* Error maps are computed here from the served baseline, MOD-ISP and ground-truth images (lossless, same size):
      per-pixel mean squared RGB error (as in the paper), or mean absolute error where the manifest says heatMetric "mae" (white balance),
@@ -69,7 +68,6 @@
 
   function mount(root, M0, expId) {
     var M = M0, V = M.views, scene = null, vIdx = 0, sIdx = 0, mode = 'grid', X = [1 / 3, 2 / 3], cur = null, xAnim = [0, 0];
-    var bk = { t: 0, on: false, user: false, vis: false, shown: 0, last: 0, raf: 0 };   // blink state: clock, running, paused by user, in view, 0 = baseline / 1 = MOD-ISP
     var panelBy = {}; M.panels.forEach(function (p) { panelBy[p.id] = p; });
     var VS = M0.switch && M0.switch.options && M0.switch.options.length > 1 ? M0.switch : null;
     function noun() { return M.pickerNoun || 'example'; }
@@ -142,7 +140,6 @@
     stage.appendChild(grid); stage.appendChild(sbox);
     var tags = el('div', 'fc__tags'), tagEls = [el('div', 'fc__tag'), el('div', 'fc__tag fc__tag--ours'), el('div', 'fc__tag')];
     tagEls.forEach(function (t) { tags.appendChild(t); });
-    var bTag = el('div', 'fc__tag fc__btag'); bTag.hidden = true; tags.appendChild(bTag);
     var edge = el('div', 'fc__edge'), cropTag = el('span', 'fc__crop');
     function makeHandle(n, name) {
       var h = el('div', 'fc__handle'); h.tabIndex = 0; h.setAttribute('role', 'slider'); h.setAttribute('aria-orientation', 'horizontal');
@@ -173,21 +170,15 @@
     grid.addEventListener('focusin', function (e) { if (e.target.closest('[data-heat]')) legShow(true); });
     grid.addEventListener('focusout', function (e) { if (e.target.closest('[data-heat]')) legShow(false); });
     var help = el('span', 'fc__help', coarseQ.matches ? HELP_TOUCH : HELP_FINE);
-    var onCoarse = function () { help.textContent = mode === 'blink' ? HELP_BLINK : coarseQ.matches ? HELP_TOUCH : HELP_FINE; };
+    var onCoarse = function () { help.textContent = coarseQ.matches ? HELP_TOUCH : HELP_FINE; };
     if (coarseQ.addEventListener) coarseQ.addEventListener('change', onCoarse);
-    var bctl = el('div', 'fc__blinkctl'); bctl.hidden = true;
-    var bplay = K.playBtn();
-    var BT = M0.blinkTabs || ['Baseline', 'MOD-ISP'];
-    var bsw = K.segmented([{ id: 'base', label: BT[0] }, { id: 'ours', label: BT[1] }], function (id) { bPick(id === 'ours' ? 1 : 0); }, { role: 'radiogroup', label: 'Show' });
-    bsw.el.classList.add('switch--sm', 'fc__bsw');
-    bctl.appendChild(bplay.el); bctl.appendChild(bsw.el);
-    var bnote = el('span', 'sr-only'); bctl.appendChild(bnote);
+    var BT = ['Baseline', 'MOD-ISP'];          // badge names in the grid
 
     var capline = el('div', 'fc__capline'); var cap = el('p', 'caption fc__caption'); capline.appendChild(cap);
         var note = el('p', 'fc__note'); label(note, fill(M.note));
     var live = el('p', 'sr-only'); live.setAttribute('aria-live', 'polite');
     root.textContent = ''; fig.appendChild(stage); frame.appendChild(fig); foot.appendChild(chk.el); foot.appendChild(legend); frame.appendChild(foot);   // caption row under the images: error scale left, network / dataset right
-    tr.appendChild(help); vbar.appendChild(swWrap); vbar.appendChild(bctl); vbar.appendChild(tr);
+    tr.appendChild(help); vbar.appendChild(swWrap); vbar.appendChild(tr);
     card.append(bar, frame, vbar);                  // choices on top, then the figure, then the view toolbar
     root.append(card, capline, note, live);
 
@@ -277,21 +268,12 @@
       edge.style.cssText = 'left:' + vl + 'px;top:' + vt + 'px;width:' + Wc + 'px;height:' + Hc + 'px;' + (isZ ? 'opacity:0' : '');
       tags.style.cssText = 'left:' + vl + 'px;top:' + vt + 'px;width:' + Wc + 'px;height:' + Hc + 'px';
       // each label sits at the centre of its own segment and fades out before a handle reaches it
-      var blink = mode === 'blink';
-      bTag.hidden = !blink; handles.forEach(function (h) { h.hidden = blink || h.hidden; });
-      tagEls.forEach(function (t) { t.style.display = blink ? 'none' : ''; });
-      if (blink) {
-        bTag.style.left = isMob() ? '8px' : '12px'; bTag.style.transform = 'none';
-        var cropB = !isZ && cur.sc.pixelated && (b.h - vb) >= 16; cropTag.hidden = !cropB;
-        if (cropB) { cropTag.textContent = Math.abs(gs.s - 1) < .02 ? 'Crop, 1:1' : 'Crop, ' + (Math.round(gs.s * 10) / 10) + '×'; cropTag.style.cssText = 'left:' + vl + 'px;top:' + (vb + 4) + 'px'; }
-        return;
-      }
       var c1 = clamp(dxs[0] - vl, 0, Wc), c2 = clamp(dxs[1] - vl, 0, Wc), seg = [[0, c1], [c1, c2], [c2, Wc]];
       var mob = isMob();
       tagEls.forEach(function (t, i) {
         var a = seg[i][0], w = seg[i][1] - seg[i][0];
-        if (mob) {   // phones: each tag hangs from its segment's left edge and wraps inside it
-          t.style.transform = 'none'; t.style.left = (a + 4).toFixed(1) + 'px'; t.style.maxWidth = Math.max(0, w - 8).toFixed(1) + 'px'; t.style.opacity = w < 56 ? 0 : 1; return;
+        if (mob) {   // phones: each tag hangs from its segment's left edge at its natural size and fades out when the segment is narrower than it
+          t.style.transform = 'none'; t.style.left = (a + 4).toFixed(1) + 'px'; t.style.maxWidth = ''; t.style.opacity = w < t.offsetWidth + 8 ? 0 : 1; return;
         }
         t.style.transform = ''; t.style.maxWidth = '';
         t.style.left = (a + w / 2).toFixed(1) + 'px'; t.style.opacity = w < t.offsetWidth + 2 * 10 ? 0 : 1;
@@ -324,7 +306,6 @@
     function fullOf(id) { var p = panelBy[id]; return p ? fill(p.label) : ''; }
     function ids(sc) { return sc.panels || M.panels.map(function (p) { return p.id; }); }
     function has(sc, id) { return id && ids(sc).indexOf(id) >= 0; }
-    function blinkOk(sc) { return has(sc, V.compare[0]) && has(sc, V.compare[1]); }
     function sliderOk(sc) { return has(sc, V.compare[0]) && has(sc, V.compare[1]) && has(sc, V.gt); }
     function imgSrc(sc, id) { return sc.dir + '/' + id + '.' + (sc.ext || M.ext || 'jpg'); }
     function heatOf(sc) {
@@ -384,13 +365,12 @@
       return { cells: cells, hasErr: hasErr, errRow: errRow, errCol: errCol, mobErr: mobErr };
     }
     function buildSlider(sc) {
-      var blink = mode === 'blink';
-      var world = el('div', 'fc__world'), imgs = { base: mkImg(sc, V.compare[0]), mid: mkImg(sc, V.compare[1]), gt: blink ? null : mkImg(sc, V.gt) };
-      world.appendChild(imgs.base); world.appendChild(imgs.mid); if (imgs.gt) world.appendChild(imgs.gt);
+      var world = el('div', 'fc__world'), imgs = { base: mkImg(sc, V.compare[0]), mid: mkImg(sc, V.compare[1]), gt: mkImg(sc, V.gt) };
+      world.appendChild(imgs.base); world.appendChild(imgs.mid); world.appendChild(imgs.gt);
       var old = sbox.querySelector('.fc__world'); if (old) { old.style.transition = 'opacity ' + (reduced ? 0 : 420) + 'ms var(--ease-std)'; old.style.opacity = 0; setTimeout(function () { old.remove(); }, reduced ? 0 : 440); }
       sbox.insertBefore(world, sbox.firstChild);
       if (old && !reduced) { world.style.opacity = 0; void world.offsetWidth; world.style.transition = 'opacity 420ms var(--ease-std)'; world.style.opacity = 1; }
-      if (!blink) [V.compare[0], V.compare[1], V.gt].forEach(function (id, i) {
+      [V.compare[0], V.compare[1], V.gt].forEach(function (id, i) {
         var t = tagEls[i], s = el('span'); t.textContent = ''; label(s, tagOf(id)); t.appendChild(s);
         var mt = metricOf(sc, id); if (mt) t.appendChild(el('span', 'fc__tagm', mt));
       });
@@ -420,11 +400,10 @@
       chk.el.hidden = !(mode === 'grid' && ids(scene).some(function (id) { return panelBy[id] && panelBy[id].heat; }));
       sizeCbar();
       zp.reset(); layout(); reserve();
-      if (mode === 'blink') { bk.t = bk.shown ? CYCLE[0] + CYCLE[1] : 0; bApply(); bSync(); }
     }
 
-    /* every view has the Grid's height, so the View row below never moves between Grid, Slider and Blink */
-    function viewH() { if (isMob() && mode !== 'grid') return mobH(box().w); return Math.max(Math.ceil(gridH()), 260); }   // Slider and Blink take the Grid's height (at least 260px)
+    /* every view has the Grid's height, so the View row below never moves between Grid and Slider */
+    function viewH() { if (isMob() && mode !== 'grid') return mobH(box().w); return Math.max(Math.ceil(gridH()), 260); }   // Slider takes the Grid's height (at least 260px)
     function gridH() {
       if (mode === 'grid') return stage.offsetHeight;
       var keep = grid.hidden; grid.hidden = false; sbox.hidden = true; var gr = buildGrid(scene, true);
@@ -437,39 +416,36 @@
     }
 
     function setMode(m, byUser) {
-      if ((m === 'slider' && !sliderOk(scene)) || (m === 'blink' && !blinkOk(scene))) { sw.set(mode); return; }
+      if (m !== 'grid' && m !== 'slider') m = 'grid';
+      if (m === 'slider' && !sliderOk(scene)) { sw.set(mode); return; }
       mode = m; sw.set(m);
-      ['grid', 'slider', 'blink'].forEach(function (k) { stage.classList.toggle('is-' + k, k === m); });
-      grid.hidden = m !== 'grid'; sbox.hidden = m === 'grid'; bctl.hidden = m !== 'blink'; help.hidden = false; onCoarse();
-      stage.setAttribute('aria-label', m === 'grid' ? 'Image grid. Plus and minus zoom every image together, zero resets.' : m === 'slider' ? 'Three-way comparison. Drag the two handles, or use the arrow keys on a handle.' : 'Baseline and MOD-ISP dissolving into each other.');
-      if (m !== 'blink') bStop();
+      ['grid', 'slider'].forEach(function (k) { stage.classList.toggle('is-' + k, k === m); });
+      grid.hidden = m !== 'grid'; sbox.hidden = m === 'grid'; help.hidden = false; onCoarse();
+      stage.setAttribute('aria-label', m === 'grid' ? 'Image grid. Plus and minus zoom every image together, zero resets.' : 'Three-way comparison. Drag the two handles, or use the arrow keys on a handle.');
       build();
-      if (m === 'blink') bStart();
-      if (byUser) live.textContent = m === 'grid' ? 'Grid layout' : m === 'slider' ? 'Slider layout with baseline, MOD-ISP and ground truth' : 'Blink layout, showing baseline and MOD-ISP one after the other';
+      if (byUser) live.textContent = m === 'grid' ? 'Grid layout' : 'Slider layout with baseline, MOD-ISP and ground truth';
     }
 
     function select(i) {
       var sc = M.scenes[i]; sIdx = i; scene = sc;
       Array.prototype.forEach.call(scenes.children, function (b, j) { b.setAttribute('aria-checked', j === i ? 'true' : 'false'); b.tabIndex = j === i ? 0 : -1; });
       revealScene(i, !cur);
-      sw.btns[1].disabled = !sliderOk(sc); sw.btns[2].disabled = !blinkOk(sc);
-      if ((mode === 'slider' && !sliderOk(sc)) || (mode === 'blink' && !blinkOk(sc))) { bStop(); mode = 'grid'; sw.set('grid'); stage.className = stage.className.replace(/ is-(slider|blink)/g, '') + ' is-grid'; grid.hidden = false; sbox.hidden = true; bctl.hidden = true; }
+      sw.btns[1].disabled = !sliderOk(sc);
+      if (mode === 'slider' && !sliderOk(sc)) { mode = 'grid'; sw.set('grid'); stage.className = stage.className.replace(/ is-slider/g, '') + ' is-grid'; grid.hidden = false; sbox.hidden = true; }
       cap.textContent = ''; label(cap, fill(sc.caption)); capline.hidden = !cap.textContent;
       build();
       if (mode === 'grid' && !reduced) { grid.classList.remove('is-in'); void grid.offsetWidth; grid.classList.add('is-in'); }
     }
 
-    /* swap the model / experiment: its own scenes, captions, panels and error scale; zoom and Blink restart */
+    /* swap the model / experiment: its own scenes, captions, panels and error scale; zoom restarts */
     function swapVariant(i, byUser, j) {
       if (!VS || i < 0 || i >= VS.options.length) return;
       var cs = VS.options[i]['switch'];
       vIdx = i; cIdx = cs && j > 0 && j < cs.options.length ? j : 0; vsw.set(VS.options[i].id); buildChild();
-      bStop(); bk.user = false; bk.shown = 0; bk.t = 0;
       M = variantOf(VS.options[i], cs && cs.options[cIdx]); V = M.views; panelBy = {}; M.panels.forEach(function (p) { panelBy[p.id] = p; });
       NCOL = ncol(); grid.style.setProperty('--cols', NCOL);
       scene = null; cur = null; mode = 'grid'; zp.reset(); zoomed = { k: 1, x: 0, y: 0 };
-      stage.classList.remove('is-zoomed', 'is-slider', 'is-blink');
-      bTag.textContent = '';
+      stage.classList.remove('is-zoomed', 'is-slider');
       setMode('grid');
       note.textContent = ''; label(note, fill(M.note));
       buildPicker(); select(0);
@@ -500,69 +476,10 @@
     /* ---------------------------------------------------------- colour bar height = one error image's height */
     function sizeCbar() { var c = cur && cur.cells && cur.cells[0]; if (c) grid.style.setProperty('--ch', c.clientHeight + 'px'); }
 
-    /* ---------------------------------------------------------- blink: a loop between baseline and MOD-ISP */
-    function ease(p) { return p * p * (3 - 2 * p); }
-    function bPhase(t) {            // t in [0, total) -> MOD-ISP opacity
-      var tot = CYCLE[0] + CYCLE[1] + CYCLE[2] + CYCLE[3]; t = ((t % tot) + tot) % tot;
-      if (t < CYCLE[0]) return 0;
-      t -= CYCLE[0]; if (t < CYCLE[1]) return ease(t / CYCLE[1]);
-      t -= CYCLE[1]; if (t < CYCLE[2]) return 1;
-      t -= CYCLE[2]; return 1 - ease(t / CYCLE[3]);
-    }
-    function bApply(o) {
-      if (!cur || !cur.imgs) return;
-      var a = o != null ? o : bPhase(bk.t); cur.imgs.mid.style.opacity = a.toFixed(3);
-      var s2 = a >= .5 ? 1 : 0;
-      if (s2 !== bk.shown || !bTag.textContent) {
-        bk.shown = s2; bTag.textContent = ''; bTag.appendChild(el('strong', 'fc__btag-k', BT[s2])); var bl = el('span'); label(bl, fullOf(V.compare[s2])); bTag.appendChild(bl);
-        var bm = metricOf(cur.sc, V.compare[s2]); if (bm) bTag.appendChild(el('span', 'fc__tagm', bm));
-        bTag.classList.toggle('fc__tag--ours', !!s2); stage.classList.toggle('is-shown-ours', !!s2); bsw.set(s2 ? 'ours' : 'base');
-      }
-    }
-    function bSync() {
-      if (reduced) { bplay.el.hidden = true; bnote.hidden = true; return; }
-      bplay.mode(bk.on ? 'pause' : 'play');
-    }
-    function bTick(now) {
-      if (!bk.on) return;
-      var dt = Math.min(.1, (now - bk.last) / 1000); bk.last = now; bk.t += dt; bApply();
-      bk.raf = requestAnimationFrame(bTick);
-    }
-    function bRun() {
-      var want = mode === 'blink' && !reduced && !bk.user && bk.vis && !document.hidden;
-      if (want && !bk.on) { bk.on = true; bk.last = performance.now(); bk.raf = requestAnimationFrame(bTick); }
-      else if (!want && bk.on) { bk.on = false; cancelAnimationFrame(bk.raf); }
-      bSync();
-    }
-    function bStart() { bRun(); }
-    function bStop() { bk.on = false; cancelAnimationFrame(bk.raf); }
-    function bPick(s2) {            // manual pick: pause the loop and cross-fade to that render
-      bk.user = true; bRun();
-      var from = bk.shown ? 1 : 0, to = s2, t0 = performance.now(), cs = cur;
-      bk.t = to ? CYCLE[0] + CYCLE[1] : 0;
-      if (reduced) { bApply(to); return; }
-      (function step(n) { if (cur !== cs || bk.on) return; var p = clamp((n - t0) / 240, 0, 1); bApply(lerp(from, to, p)); if (p < 1) requestAnimationFrame(step); })(t0);
-    }
-    // press and hold the image to see the other render; a quick tap switches to it and pauses
-    var hold = null;
-    stage.addEventListener('pointerdown', function (e) {
-      if (mode !== 'blink' || e.button !== 0 || e.target.closest('.zoom-pill') || zp.zoomed()) return;
-      hold = { t: performance.now(), shown: bk.shown, user: bk.user }; bk.user = true; bRun(); bApply(hold.shown ? 0 : 1);
-    });
-    function endHold() {
-      if (!hold) return; var h = hold; hold = null;
-      if (performance.now() - h.t < 300) { bk.t = h.shown ? 0 : CYCLE[0] + CYCLE[1]; return; }
-      bApply(h.shown); bk.t = h.shown ? CYCLE[0] + CYCLE[1] : 0; bk.user = h.user; bRun();
-    }
-    window.addEventListener('pointerup', endHold); window.addEventListener('pointercancel', endHold);
-    bplay.el.addEventListener('click', function () { bk.user = bk.on; bRun(); });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { bk.vis = es[0].isIntersecting; bRun(); }, { threshold: .35 }).observe(root); else bk.vis = true;
-    document.addEventListener('visibilitychange', bRun);
-
     /* ---------------------------------------------------------- start */
     stage.classList.add('is-grid'); stage.setAttribute('aria-label', 'Image grid. Plus and minus zoom every image together, zero resets.');
     select(0); sw.set('grid');
-    (NS.exp = NS.exp || {})[expId] = { select: select, setMode: setMode, swapVariant: swapVariant, zp: zp, state: function () { return { X: X.slice(), mode: mode, scene: sIdx, k: zoomed.k, cur: cur, blink: bk }; } };
+    (NS.exp = NS.exp || {})[expId] = { select: select, setMode: setMode, swapVariant: swapVariant, zp: zp, state: function () { return { X: X.slice(), mode: mode, scene: sIdx, k: zoomed.k, cur: cur }; } };
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('.fc[data-exp]'), function (root) {
