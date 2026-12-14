@@ -36,11 +36,6 @@
 .pill__ok { display: none; color: var(--ok); }
 .pill--pip.is-done .pill__cp { display: none; }
 .pill--pip.is-done .pill__ok { display: block; }
-/* paper not out yet: same shape, no link, no hover */
-.pill--soon { color: var(--ink-3); border-style: dashed; cursor: default; }
-@media (hover: hover) { .pill--soon:hover { background: var(--surface-0); border-color: var(--hairline-strong); } }
-.pill--soon:active { background: var(--surface-0); }
-.pill__soon { margin-left: -4px; font-size: var(--t-small); font-weight: 400; color: var(--ink-3); }
 @media (max-width: 639px) {
   .head { padding-top: calc(var(--s-6) + var(--s-5)); }  /* clears the round theme button at the top right */
   .authors { font-size: var(--t-body); gap: var(--s-1) var(--s-4); }

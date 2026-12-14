@@ -38,12 +38,12 @@ window.MODISP_SITE = {
   "enabled": false
  },
  "editorUrl": "editor/index.html",
- "paperUrl": "",
+ "paperUrl": "https://arxiv.org/abs/2612.18891",
  "docsUrl": "https://modisp.github.io/docs/",
  "codeUrl": "https://github.com/KaranpreetRaja/modisp",
- "bibtex": "",
+ "bibtex": "@misc{raja2026modisp,\n      title={{MOD-ISP}: A Modular, Open, and Differentiable Image Signal Processor},\n      author={Raja, Karanpreet and Tedla, SaiKiran and Brown, Michael S.},\n      year={2026},\n      eprint={2612.18891},\n      archivePrefix={arXiv},\n      primaryClass={cs.CV},\n      url={https://arxiv.org/abs/2612.18891},\n}",
  "viewerBase": "viewer/",
  "_viewerBase_note": "Folder the demo loads the viewer scripts from. The public site uses \"viewer/\"; local development points at the editor project.",
- "_links_note": "The Paper button says coming soon and has no link. When the paper is out, make it a link again in index.html and set paperUrl, then run tools/build_manifests. docsUrl is the library docs, built from the library repo into the public repo's docs/. It is the full URL so the button also works when the page is opened from a local file.",
+ "_links_note": "docsUrl is the library docs, built from the library repo into the public repo's docs/. It is the full URL so the button also works when the page is opened from a local file.",
  "_authors_note": "Author url opens in a new tab. Leave empty to render href=\"#\" (data-placeholder)."
 };
