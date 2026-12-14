@@ -709,7 +709,7 @@ clipped by a later stage gets no gradient. <code>mode="surrogate"</code> also wo
 (<a href="#rendering-modes">Rendering modes</a>). A network with spatial context, such as a U-Net, usually trains well in the
 default mode.</p>
 <p>A network on the linearized raw (denoising, demosaicing research) goes between the two halves of <code>pipe.split</code>. Pass
-the same crop to both (<a href="../02-pipelines/#render-a-crop-on-part-of-a-pipeline">02-pipelines.md</a>).</p>
+the same crop to both (<a href="../02-pipelines/#render-a-crop-on-part-of-a-pipeline">Pipelines</a>).</p>
 <pre><code class="language-python">raw_net = nn.Sequential(nn.Conv2d(1, 16, 3, padding=1), nn.ReLU(), nn.Conv2d(16, 1, 3, padding=1), nn.ReLU())
 front, back = modisp.StandardPipeline().split(before=&quot;post_linearization_operations&quot;)
 crop = modisp.Crop(1000, 1000, 256, 256)
@@ -723,7 +723,7 @@ loss.backward()
 <li><code>trainable=True</code> (or <code>pipe.set_trainable(...)</code>) sets <code>requires_grad</code> on the parameters of the stages. It does not
   call <code>train()</code> or <code>eval()</code>, so a BatchNorm or Dropout layer of your own keeps the mode you gave it. A stage
   instance you add keeps its own <code>trainable</code>. Stages a pipeline builds itself take the pipeline's
-  (<a href="../02-pipelines/#write-a-custom-stage">02-pipelines.md</a>).</li>
+  (<a href="../02-pipelines/#write-a-custom-stage">Pipelines</a>).</li>
 <li>Metadata is made learnable with <code>meta.learnable(...)</code>, as above. <code>trainable</code> does not affect it.</li>
 <li><code>pipe.train()</code> and <code>pipe.eval()</code> are the standard PyTorch switches for training and evaluation behavior.</li>
 </ul>

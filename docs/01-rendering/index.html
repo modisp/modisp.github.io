@@ -662,8 +662,8 @@
 
 <h1 id="rendering">Rendering</h1>
 <p>This page is for getting images out of DNG files: one file or many, a crop of one, the output of a single stage,
-and other output color spaces. To change what the pipeline does, see <a href="../02-pipelines/">02-pipelines.md</a>. For gradients,
-see <a href="../05-gradients/">05-gradients.md</a>.</p>
+and other output color spaces. To change what the pipeline does, see <a href="../02-pipelines/">Pipelines</a>. For gradients,
+see <a href="../05-gradients/">Gradients</a>.</p>
 <h2 id="render-a-dng">Render a DNG</h2>
 <pre><code class="language-python">import torch
 import modisp
@@ -679,12 +679,12 @@ batch = torch.stack(modisp([&quot;im1.dng&quot;, &quot;im2.dng&quot;]))     # st
 </code></pre>
 <p>The rule is the same everywhere. One input (a path, a tensor or an array) gives one tensor, and a list of inputs
 gives a list. An <code>(N, C, H, W)</code> tensor is one input and gives an <code>(N, 3, H, W)</code> tensor. For hundreds of files, see
-<a href="../06-datasets/">06-datasets.md</a>.</p>
+<a href="../06-datasets/">Datasets and batch rendering</a>.</p>
 <p>A path can be a string or a <code>pathlib.Path</code>. A tuple of inputs works like a list, and an item of a list of tensors
 may be <code>(1, C, H, W)</code>. A 3-D NumPy array is read as <code>(H, W, C)</code> when its last axis is 1, 3 or 4, and as <code>(C, H, W)</code>
 otherwise. A float64 array is cast to float32.</p>
 <p>Paths render on the CPU, and tensors render on the device they are on. <code>device="cuda"</code> renders on the GPU, and
-raises <code>ModispDeviceError</code> on a machine without CUDA (<a href="../07-runtime/#choose-a-device">07-runtime.md</a>).</p>
+raises <code>ModispDeviceError</code> on a machine without CUDA (<a href="../07-runtime/#choose-a-device">Runtime</a>).</p>
 <h2 id="render-a-crop">Render a crop</h2>
 <p>A crop renders only part of the image and equals the same pixels of the full render.</p>
 <pre><code class="language-python">full = modisp(&quot;photo.dng&quot;)
@@ -818,7 +818,7 @@ raises a <code>ValueError</code> otherwise. Render images of different shapes se
 <code>pipe([raw_bayer, raw_linear], modisp.Metadata.stack([m1, m2]))</code>. The images are split by plane count, each group
 is rendered with its own part of the metadata, and the list comes back in input order. This also works with a crop
 per image and with a <code>LearnableMetadata</code>.</p>
-<p><code>modisp.read_metadata</code> reads only the metadata (<a href="../04-metadata/">04-metadata.md</a>).</p>
+<p><code>modisp.read_metadata</code> reads only the metadata (<a href="../04-metadata/">Metadata</a>).</p>
 <h2 id="cut-a-dng-into-tiles">Cut a DNG into tiles</h2>
 <p><code>tile_dng</code> cuts a DNG into tiles of the output, each with the raw margin it needs. You can render the tiles later,
 in any order, without the DNG, and stitch them back. Pass <code>out_dir</code> to save the tiles to disk and open them again

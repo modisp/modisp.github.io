@@ -717,7 +717,7 @@
 <h1 id="pipelines">Pipelines</h1>
 <p>This page is for changing what a render does: removing, replacing and inserting stages, using a neural network or a
 stage of your own, splitting a pipeline in two, and overriding metadata. To render with the standard pipeline as it
-is, see <a href="../01-rendering/">01-rendering.md</a>.</p>
+is, see <a href="../01-rendering/">Rendering</a>.</p>
 <p>A pipeline is an ordered list of named stages. Each stage maps an image tensor <code>(N, C, H, W)</code> to another one and may
 read metadata. Any <code>nn.Module</code> can be a stage, and <code>modisp.Stage</code> is the base class for stages that use the metadata
 or the rendering modes. <code>modisp.StandardPipeline()</code> has the 17 stages of the DNG specification (the table is in the
@@ -774,10 +774,10 @@ pipe = modisp.StandardPipeline().replace(&quot;tone_map&quot;, my_tone_net)
 srgb = pipe(&quot;photo.dng&quot;)        # (1, 3, H, W)
 </code></pre>
 <p>The parameters of the network are part of <code>pipe.parameters()</code> and can be trained
-(<a href="../05-gradients/#train-a-stage">05-gradients.md</a>).</p>
+(<a href="../05-gradients/#train-a-stage">Gradients</a>).</p>
 <h2 id="add-an-optional-stage">Add an optional stage</h2>
 <p>The optional stages (denoising, blur, sharpening, color and tone edits) are registered by name. They are described
-in <a href="../03-optional-stages/">03-optional-stages.md</a>. <code>modisp.list_stages(optional=True)</code> lists them, and <code>modisp.list_stages()</code> lists every
+in <a href="../03-optional-stages/">Optional stages</a>. <code>modisp.list_stages(optional=True)</code> lists them, and <code>modisp.list_stages()</code> lists every
 registered name once, with no aliases. <code>modisp.stage_class("saturation")</code> returns the class of a stage by name, and
 raises <code>modisp.UnknownStageError</code> with a "did you mean" hint for a name that does not exist.</p>
 <pre><code class="language-python">pipe = modisp.StandardPipeline()
@@ -811,7 +811,7 @@ check and the mode apply in both.</p>
 </ul>
 <p>A stage is named after its class in snake case (<code>Brightness</code> is <code>brightness</code>, and a name that is taken gets <code>_2</code>).
 Pass <code>name=</code> to choose another. A stage runs in the mode of the pipeline that runs it, so it needs no <code>mode</code> of its
-own (<a href="../05-gradients/#clip-in-a-custom-stage">05-gradients.md</a>).</p>
+own (<a href="../05-gradients/#clip-in-a-custom-stage">Gradients</a>).</p>
 <pre><code class="language-python">import torch.nn.functional as F
 
 class Brightness(modisp.Stage):
@@ -975,7 +975,7 @@ pipe = modisp.StandardPipeline()
 pipe.replace(&quot;demosaic&quot;, Demosaic(algorithm=&quot;bilinear&quot;, balance_mosaic=False))
 </code></pre>
 <p>The output clip of the demosaic follows the mode of the pipeline. In <code>exact_hard</code> a value that the clip cuts off
-gets a gradient of zero, and in <code>straight_through</code> the gradient passes through (<a href="../05-gradients/#rendering-modes">05-gradients.md</a>).</p>
+gets a gradient of zero, and in <code>straight_through</code> the gradient passes through (<a href="../05-gradients/#rendering-modes">Gradients</a>).</p>
 <p>AHD reads 5 px around each output pixel (bilinear 1 px), so crops stay equal to the full render for both. By default
 it interpolates a white-balanced mosaic, using <code>camera_neutral</code> or <code>as_shot_neutral</code>. <code>balance_mosaic=False</code>
 interpolates the raw values. Monochrome and linear raw images pass through.</p>
@@ -993,7 +993,7 @@ pipe.clear_metadata()
 <pre><code class="language-python">pipe[&quot;exposure_curve&quot;].set_metadata(exposure=0.5)      # only the exposure curve sees this value
 pipe[&quot;exposure_curve&quot;].clear_metadata()
 </code></pre>
-<p>To change the metadata of a single render instead, edit a <code>Metadata</code> (<a href="../04-metadata/#edit-fields">04-metadata.md</a>).</p>
+<p>To change the metadata of a single render instead, edit a <code>Metadata</code> (<a href="../04-metadata/#edit-fields">Metadata</a>).</p>
 
 
 

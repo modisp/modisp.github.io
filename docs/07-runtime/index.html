@@ -696,7 +696,7 @@ array is cast to float32 first). A float16 or bfloat16
 raw tensor raises <code>ModispError</code>, and float64 on MPS raises <code>ModispDeviceError</code>.</p>
 <h2 id="control-the-autograd-graph">Control the autograd graph</h2>
 <p>A call records an autograd graph only when an input, a metadata tensor or a stage parameter can receive a gradient
-(<a href="../05-gradients/">05-gradients.md</a>). <code>grad=True</code> or <code>grad=False</code> on the call overrides this: <code>grad=True</code> forces a graph even inside <code>torch.no_grad()</code>,
+(<a href="../05-gradients/">Gradients</a>). <code>grad=True</code> or <code>grad=False</code> on the call overrides this: <code>grad=True</code> forces a graph even inside <code>torch.no_grad()</code>,
 and <code>grad=False</code> never records one. Without <code>grad=</code>, <code>torch.no_grad()</code> turns recording off as it does everywhere. <code>modisp.graph_needed(x, meta, stages)</code> answers the question the call asks.</p>
 <pre><code class="language-python">r = raw.clone().requires_grad_()
 print(modisp(r, meta, crop=crop).requires_grad)
@@ -713,14 +713,14 @@ print(modisp.graph_needed(r, meta), modisp.graph_needed(raw, meta))
 <p>Four things matter in practice.</p>
 <ul>
 <li>Render a crop, not the whole image, when the loss or the display needs only a part of it
-  (<a href="../01-rendering/#render-a-crop">01-rendering.md</a>). The cost grows with the number of pixels.</li>
+  (<a href="../01-rendering/#render-a-crop">Rendering</a>). The cost grows with the number of pixels.</li>
 <li>Reuse the pipeline. <code>modisp(...)</code> keeps one for each configuration, device and thread, and a pipeline you build
   yourself can be called any number of times.</li>
 <li>Cache the metadata. Reading the tags of a DNG takes a noticeable part of the time of a small render. The results
   are kept in memory by path, size and modification time. To keep them on disk between runs, set
   <code>metadata_cache_dir="cache"</code> on the pipeline, <code>modisp.options.metadata_cache_dir</code>, or the environment variable
   <code>MODISP_METADATA_CACHE_DIR</code>.</li>
-<li>Render many files with the tools of <a href="../06-datasets/">06-datasets.md</a> instead of a long list of paths in one call. A call
+<li>Render many files with the tools of <a href="../06-datasets/">Datasets and batch rendering</a> instead of a long list of paths in one call. A call
   with 50 or more paths issues a <code>PerformanceHint</code>.</li>
 </ul>
 <pre><code class="language-python">pipe = modisp.StandardPipeline(metadata_cache_dir=&quot;cache&quot;)
@@ -791,7 +791,7 @@ print(float((out - cpu).abs().max()) &lt; 1e-5)
 <p>A compiled render matches the eager one to float rounding.</p>
 <h2 id="watch-a-render">Watch a render</h2>
 <p><code>pipe.trace</code> keeps the output of every stage, and its <code>on_stage</code> hook is called after each stage as
-<code>on_stage(name, x, meta)</code> (<a href="../01-rendering/#get-the-output-of-a-stage">01-rendering.md</a>). <code>modisp.debug</code> prints and saves
+<code>on_stage(name, x, meta)</code> (<a href="../01-rendering/#get-the-output-of-a-stage">Rendering</a>). <code>modisp.debug</code> prints and saves
 what a trace holds.</p>
 <pre><code class="language-python">pipe = modisp.StandardPipeline()
 
@@ -810,7 +810,7 @@ modisp.debug.save_stages(tr, &quot;stages&quot;)
 # writes stages/00_pre_linearization_operations.png ... stages/16_orientation_flip.png
 </code></pre>
 <p>The shapes are those of a crop render. The stages before <code>post_demosaic_operations</code> hold the raw window with the
-margin that later stages need (<a href="../01-rendering/#stage-outputs-of-a-crop">01-rendering.md</a>). <code>stages=[]</code> keeps no outputs,
+margin that later stages need (<a href="../01-rendering/#stage-outputs-of-a-crop">Rendering</a>). <code>stages=[]</code> keeps no outputs,
 so a hook alone costs no memory. <code>pipe.summary()</code> lists the stages with their parameter counts and the metadata they
 read.</p>
 <h2 id="warnings">Warnings</h2>
@@ -868,14 +868,14 @@ warnings.filterwarnings(&quot;ignore&quot;, category=modisp.ModispWarning)
   outputs live. It raises <code>modisp.ModispMemoryError</code> for out-of-memory and <code>modisp.ModispDeviceError</code> for other
   device failures. Both are subclasses of <code>modisp.ModispError</code>, and <code>ModispMemoryError</code> is also a <code>MemoryError</code>. The
   message names the stage. Crops, a smaller batch, or <code>StandardPipeline(checkpoint=True)</code> reduce the memory of a
-  training step (<a href="../05-gradients/#reduce-memory">05-gradients.md</a>).</li>
+  training step (<a href="../05-gradients/#reduce-memory">Gradients</a>).</li>
 <li>A raw tensor smaller than the image its metadata describes raises <code>modisp.CropError</code> (a <code>ModispError</code> and a
   <code>ValueError</code>), because the pipeline cannot know where the tensor sits in the image. Pass <code>input_origin=(top, left)</code>,
   or <code>input_origin="unknown"</code> to skip the spatial operations
-  (<a href="../01-rendering/#render-a-window-you-cut-yourself">01-rendering.md</a>).</li>
+  (<a href="../01-rendering/#render-a-window-you-cut-yourself">Rendering</a>).</li>
 <li>A stage that reads a metadata field the <code>Metadata</code> does not have raises <code>modisp.errors.MissingMetadataError</code> (a
   <code>KeyError</code> and a <code>ModispError</code>). The message names the stage and the field
-  (<a href="../02-pipelines/#write-a-custom-stage">02-pipelines.md</a>).</li>
+  (<a href="../02-pipelines/#write-a-custom-stage">Pipelines</a>).</li>
 <li>A stage name that does not exist raises <code>modisp.UnknownStageError</code>.</li>
 </ul>
 

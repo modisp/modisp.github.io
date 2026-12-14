@@ -640,7 +640,7 @@
 <p>This page is for adding to a render: denoising, blur, sharpening and color or tone edits. Besides the 17 standard
 stages, MOD-ISP ships seven optional ones: two spatial filters, a sharpening stage and four color and tone edits.
 They are ordinary stages, subclasses of <code>modisp.Stage</code>. Insert them like any other stage
-(<a href="../02-pipelines/#remove-insert-and-replace-stages">02-pipelines.md</a>). None of them is part of <code>StandardPipeline</code>, so a
+(<a href="../02-pipelines/#remove-insert-and-replace-stages">Pipelines</a>). None of them is part of <code>StandardPipeline</code>, so a
 default render does not change.</p>
 <table>
 <thead>
@@ -758,7 +758,7 @@ srgb = pipe(raw, meta)        # (1, 3, H, W)
 received. The render still runs.</p>
 <h2 id="build-a-pipeline-with-optional-stages">Build a pipeline with optional stages</h2>
 <p><code>modisp.Pipeline(modules=[...])</code> takes registered names and <code>(name, kwargs)</code> pairs
-(<a href="../02-pipelines/#build-a-pipeline-from-stage-names">02-pipelines.md</a>).</p>
+(<a href="../02-pipelines/#build-a-pipeline-from-stage-names">Pipelines</a>).</p>
 <pre><code class="language-python">pipe = modisp.Pipeline(modules=[
     &quot;linearization&quot;, &quot;demosaic&quot;, (&quot;bilateral_denoise&quot;, {&quot;sigma_range&quot;: 0.05}), &quot;default_crop&quot;,
     &quot;camera_to_xyz&quot;, &quot;xyz_to_prophoto&quot;, (&quot;saturation&quot;, {&quot;saturation&quot;: 1.3}),
@@ -767,11 +767,11 @@ received. The render still runs.</p>
 srgb = pipe(raw, meta)
 </code></pre>
 <p>A name that is not registered raises <code>modisp.UnknownStageError</code> with the closest name. To register a stage of your
-own, see <a href="../02-pipelines/#write-a-custom-stage">02-pipelines.md</a>.</p>
+own, see <a href="../02-pipelines/#write-a-custom-stage">Pipelines</a>.</p>
 <h2 id="train-the-parameters">Train the parameters</h2>
 <p>The parameters of every optional stage are <code>nn.Parameter</code>s. Pass <code>trainable=True</code> to give them gradients. Without it
 they are constants. <code>trainable</code> only sets <code>requires_grad</code>. It does not change <code>train()</code> or <code>eval()</code> mode
-(<a href="../05-gradients/#what-trainable-and-train-do">05-gradients.md</a>).</p>
+(<a href="../05-gradients/#what-trainable-and-train-do">Gradients</a>).</p>
 <pre><code class="language-python">import torch
 
 sat = Saturation(1.0, trainable=True)
@@ -807,7 +807,7 @@ print(float((part - full[..., 300:428, 500:628]).abs().max()))
 </code></pre>
 <h2 id="demosaicing">Demosaicing</h2>
 <p>Demosaicing is not an optional stage. The standard <code>demosaic</code> stage has an <code>algorithm</code> option, <code>"ahd"</code> or
-<code>"bilinear"</code>. See <a href="../02-pipelines/#choose-the-demosaic-algorithm-and-spec">02-pipelines.md</a>.</p>
+<code>"bilinear"</code>. See <a href="../02-pipelines/#choose-the-demosaic-algorithm-and-spec">Pipelines</a>.</p>
 <pre><code class="language-python">from modisp.modules import Demosaic
 
 srgb = modisp(&quot;photo.dng&quot;, demosaic=&quot;bilinear&quot;)                       # SDK-exact
