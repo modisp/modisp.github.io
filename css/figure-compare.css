@@ -91,8 +91,8 @@
 .fc__tile--span { align-self: start; }
 .fc__lab { flex: none; display: flex; align-items: flex-start; font-size: var(--fc-lab); line-height: 24px; font-weight: 500; letter-spacing: var(--tr-ui); color: var(--ink-2); text-wrap: balance; }
 .fc__lab span { display: inline-block; }
-.fc__lab--zone { min-height: var(--hz); }
-.fc__lab--head { flex-direction: column; justify-content: center; gap: 2px; align-self: stretch; box-sizing: border-box; min-height: calc(var(--hz) + var(--lp-t) - 2px); margin: calc(2px - var(--lp-t)) calc(2px - var(--lp-x)) 0; padding: 6px calc(var(--lp-x) + 2px) 7px; border-radius: calc(var(--r-3) - 2px) calc(var(--r-3) - 2px) 0 0; border-bottom: 2px solid var(--lane-c, var(--base-ink)); }
+.fc__lab--zone { min-height: max(var(--hz), calc(var(--hh, 0px) - var(--lp-t) + 2px)); align-items: flex-end; }   /* Input and Ground truth sit right above their own patch */
+.fc__lab--head { flex-direction: column; justify-content: center; gap: 2px; align-self: stretch; box-sizing: border-box; min-height: max(calc(var(--hz) + var(--lp-t) - 2px), var(--hh, 0px)); margin: calc(2px - var(--lp-t)) calc(2px - var(--lp-x)) 0; padding: 6px calc(var(--lp-x) + 2px) 7px; border-radius: calc(var(--r-3) - 2px) calc(var(--r-3) - 2px) 0 0; border-bottom: 2px solid var(--lane-c, var(--base-ink)); }
 .fc__lab--base { --lane-c: var(--base-ink); color: var(--ink-1); background: color-mix(in srgb, var(--base) 22%, var(--surface-1)); }
 .fc__lab--ours { --lane-c: var(--ours); color: var(--ink-1); background: color-mix(in srgb, var(--ours) 16%, var(--surface-1)); }
 .fc__lab--head span { display: block; font-weight: 500; line-height: 22px; }
@@ -150,7 +150,11 @@
 /* error colour bar: vertical, in its own column beside the error images, as tall as one of them */
 .fc__cbar-body { display: flex; align-items: stretch; gap: var(--s-2); height: var(--ch, 120px); }
 .fc__cbar-grad { flex: none; width: 14px; border-radius: var(--r-1); border: var(--bw) solid var(--hairline); background: linear-gradient(0deg, #000004, #1b0c41 10%, #420a68 20%, #6a176e 30%, #932667 40%, #bc3754 50%, #dd513a 60%, #f37819 70%, #fca50a 80%, #f6d746 90%, #fcffa4); }   /* the same inferno stops the page uses to colour the error maps */
-.fc__cbar-ticks { display: flex; flex-direction: column; justify-content: space-between; font: 400 var(--fc-tick)/1.2 var(--font-mono); font-feature-settings: "tnum" 1, "zero" 1; color: var(--ink-2); }
+.fc__cbar-ticks { position: relative; min-width: 3.4em; font: 400 var(--fc-tick)/1.2 var(--font-mono); font-feature-settings: "tnum" 1, "zero" 1; color: var(--ink-2); }
+.fc__cbar-ticks span { position: absolute; left: 0; transform: translateY(50%); white-space: nowrap; }
+.fc__cbar-ticks .is-top { top: 0; bottom: auto !important; transform: none; }
+.fc__cbar-ticks .is-bot { transform: none; }
+.cbar-short .fc__cbar-ticks .is-low { display: none; }   /* a short bar has no room for the lowest tick */
 /* the paper's metric for an image (PSNR or angular error), under it in the grid and as a second line in the slider tags */
 .fc__metric { margin-top: calc(-1 * var(--s-1)); font-size: var(--fc-small); line-height: 1.3; font-weight: 500; color: var(--ink-1); font-variant-numeric: tabular-nums; letter-spacing: var(--tr-ui); }
 .fc__tag { flex-direction: column; }
@@ -196,7 +200,7 @@
   .fc__grid.has-err, .fc__grid.has-err.has-cbar { grid-template-columns: repeat(2, minmax(0, 1fr)) 72px; }
   .fc__tile { grid-column: var(--mc, auto) !important; grid-row: var(--mr, auto) !important; align-self: stretch; }
   .fc__lab { line-height: 20px; }
-  .fc__tile:not(.fc__cbar) .fc__lab--head { min-height: 0; }
+  .fc__tile:not(.fc__cbar) .fc__lab--head { min-height: var(--hh, 0px); }
   .fc__lab--zone { min-height: 0; }
   .fc__tile--span { align-self: start !important; }
   .fc__cbar { align-self: end; }
@@ -238,7 +242,7 @@
 }
 
 /* wide screens: a long error label ("Error: ... (MOD-ISP)") stays on one line instead of breaking inside "color-corrected" */
-@media (min-width: 1100px) { .fc__lab:not(.fc__lab--head) { white-space: nowrap; } }
+@media (min-width: 1100px) { .fc__lab:not(.fc__lab--head):not(.fc__lab--heat) { white-space: nowrap; } }
 
 /* phones: the label chip sits on the image, above the metric line that follows it */
 @media (max-width: 767px) {

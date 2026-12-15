@@ -1,7 +1,7 @@
 window.MODISP_EXP = window.MODISP_EXP || {};
 window.MODISP_EXP["neural"] = {
  "id": "neural",
- "legend": "Error map: per-pixel mean squared error over R, G and B against the ground truth",
+ "legend": "Error map of the per-pixel mean squared error over R, G and B against the ground truth",
  "note": "",
  "panels": [
   {

@@ -18,7 +18,8 @@
 
   /* Error maps are computed here from the served baseline, MOD-ISP and ground-truth images (lossless, same size):
      per-pixel mean squared RGB error (as in the paper), or mean absolute error where the manifest says heatMetric "mae" (white balance),
-     one scale per example (0 to the larger maximum of the two maps), inferno colormap */
+     one scale per example (0 to the larger maximum of the two maps), inferno colormap.
+     The colour is linear in the square root of the error, so a few outlier pixels do not hide the pattern. The colour bar ticks sit at true error values. */
   var INF = ['000004', '1b0c41', '420a68', '6a176e', '932667', 'bc3754', 'dd513a', 'f37819', 'fca50a', 'f6d746', 'fcffa4'].map(function (h) { return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); });
   var LUT = new Uint8ClampedArray(256 * 3);
   for (var li = 0; li < 256; li++) { var lt = li / 255 * 10, l0 = Math.min(9, Math.floor(lt)), lf = lt - l0; for (var lc = 0; lc < 3; lc++) LUT[li * 3 + lc] = INF[l0][lc] + (INF[l0 + 1][lc] - INF[l0][lc]) * lf; }
@@ -47,8 +48,8 @@
         maps.push(e);
       });
       return Promise.all(maps.map(function (e) {
-        var c = document.createElement('canvas'); c.width = g.w; c.height = g.h; var x = c.getContext('2d'), o = x.createImageData(g.w, g.h), od = o.data, s = vmax > 0 ? 255 / vmax : 0;
-        for (var i = 0, j = 0; i < n; i++, j += 4) { var q = Math.min(255, Math.round(e[i] * s)) * 3; od[j] = LUT[q]; od[j + 1] = LUT[q + 1]; od[j + 2] = LUT[q + 2]; od[j + 3] = 255; }
+        var c = document.createElement('canvas'); c.width = g.w; c.height = g.h; var x = c.getContext('2d'), o = x.createImageData(g.w, g.h), od = o.data, s = vmax > 0 ? 1 / vmax : 0;
+        for (var i = 0, j = 0; i < n; i++, j += 4) { var q = Math.min(255, Math.round(Math.sqrt(e[i] * s) * 255)) * 3; od[j] = LUT[q]; od[j + 1] = LUT[q + 1]; od[j + 2] = LUT[q + 2]; od[j + 3] = 255; }
         x.putImageData(o, 0, 0);
         return new Promise(function (res) { c.toBlob(function (b) { res(b ? URL.createObjectURL(b) : c.toDataURL()); }, 'image/png'); });
       })).then(function (urls) { var u = {}; ks.forEach(function (k, i) { u[k] = urls[i]; }); return { urls: u, vmax: vmax }; });
@@ -134,8 +135,14 @@
     var grid = el('div', 'fc__grid'); grid.style.setProperty('--cols', NCOL);
     var cb = el('div', 'fc__tile fc__cbar'); cb.hidden = true; cb.setAttribute('data-heat', ''); cb.tabIndex = 0; cb.setAttribute('aria-describedby', 'fc-legend-' + expId);
     var cbLab = el('div', 'fc__lab'); cbLab.appendChild(el('span', null, 'Error'));
-    var cbBody = el('div', 'fc__cbar-body'), cbGrad = el('span', 'fc__cbar-grad'), cbTicks = el('span', 'fc__cbar-ticks'), cbMax = el('span'), cbMin = el('span', null, '0');
-    cbTicks.appendChild(cbMax); cbTicks.appendChild(cbMin); cbBody.appendChild(cbGrad); cbBody.appendChild(cbTicks); cb.appendChild(cbLab); cb.appendChild(cbBody);
+    var cbBody = el('div', 'fc__cbar-body'), cbGrad = el('span', 'fc__cbar-grad'), cbTicks = el('span', 'fc__cbar-ticks');
+    // ticks at true error values on the square-root scale: the bar position of value v is sqrt(v / max), so spacing is not even
+    var TICKF = [1, 0.25, 1 / 16, 0];
+    function setTicks(vmax) {
+      cbTicks.textContent = '';
+      TICKF.forEach(function (f) { var t = el('span', null, vmax == null ? (f === 1 ? '…' : f === 0 ? '0' : '') : f === 0 ? '0' : fmtMax(vmax * f)); t.style.bottom = (Math.sqrt(f) * 100) + '%'; t.className = f === 1 ? 'is-top' : f === 0 ? 'is-bot' : f < 0.1 ? 'is-low' : ''; cbTicks.appendChild(t); });
+    }
+    setTicks(null); cbBody.appendChild(cbGrad); cbBody.appendChild(cbTicks); cb.appendChild(cbLab); cb.appendChild(cbBody);
     var sbox = el('div', 'fc__sbox'); sbox.hidden = true; stage.tabIndex = 0;
     stage.appendChild(grid); stage.appendChild(sbox);
     var tags = el('div', 'fc__tags'), tagEls = [el('div', 'fc__tag'), el('div', 'fc__tag fc__tag--ours'), el('div', 'fc__tag')];
@@ -333,11 +340,11 @@
         var alone = lowRow > 1 && (p.row || 1) === 1 && !list.some(function (q) { return q !== p && q.col === p.col && q.row > 1; }) && !errCols[p.col || 1] && (p.col || 1) < NCOL && !p.heat;
         if (alone) { tile.style.gridRow = '1 / span ' + lowRow; tile.classList.add('fc__tile--span'); }
         var head = p.kind === 'ours' || p.kind === 'baseline';
-        var lab = el('div', 'fc__lab' + (p.kind === 'ours' ? ' fc__lab--ours' : p.kind === 'baseline' ? ' fc__lab--base' : '') + (head ? ' fc__lab--head' : p.heat ? '' : ' fc__lab--zone')); var t = el('span');
+        var lab = el('div', 'fc__lab' + (p.kind === 'ours' ? ' fc__lab--ours' : p.kind === 'baseline' ? ' fc__lab--base' : '') + (head ? ' fc__lab--head' : p.heat ? ' fc__lab--heat' : ' fc__lab--zone')); var t = el('span');
         if (head) lab.appendChild(el('strong', 'fc__badge', p.kind === 'ours' ? BT[1] : BT[0]));
         /* a heatmap sits in its method's container under that method's patch, so its label does not repeat the method */
         var short = p.tag;
-        label(t, p.heat ? 'Error heatmap (' + (M.heatMetric === 'mae' ? 'MAE' : 'MSE') + ')' : isMob() && short && !/^(Input|Ground truth)$/.test(p.label) ? fill(short) : fill(p.label)); lab.appendChild(t);
+        label(t, p.heat ? (isMob() ? 'Error' : 'Error heatmap') + ' (' + (M.heatMetric === 'mae' ? 'MAE' : 'MSE') + ', square-root' + (isMob() ? '' : ' scale') + ')' : isMob() && short && !/^(Input|Ground truth)$/.test(p.label) ? fill(short) : fill(p.label)); lab.appendChild(t);
         var cell = el('div', 'fc__cell' + (p.kind === 'ours' ? ' fc__cell--ours' : '')); cell.style.aspectRatio = sc.size[0] + ' / ' + sc.size[1];
         if (!probe) cell.appendChild(mkImg(sc, p.id)); tile.appendChild(lab); tile.appendChild(cell); grid.appendChild(tile); cells.push(cell); placed.push({ p: p, tile: tile });
         var mt = metricOf(sc, p.id); if (mt) { tile.appendChild(el('div', 'fc__metric', mt)); tile.classList.add('has-m'); }   // the paper's number for this image
@@ -384,21 +391,21 @@
       if (mode === 'grid') { var gr = buildGrid(scene); cur.cells = gr.cells; cur.hasErr = gr.hasErr; cur.errRow = gr.errRow; cur.errCol = gr.errCol; cur.mobErr = gr.mobErr; }
       else { var sl = buildSlider(scene); cur.world = sl.world; cur.imgs = sl.imgs; cur.g = fitScene(scene); }
       var err = mode === 'grid' && cur.hasErr; cb.hidden = !err;
-      if (err) { cb.style.gridColumn = cur.errCol + 1; cb.style.gridRow = cur.errRow; cb.style.setProperty('--mr', cur.mobErr); cb.style.setProperty('--mc', 3); cbMax.textContent = '…'; grid.appendChild(cb); }
+      if (err) { cb.style.gridColumn = cur.errCol + 1; cb.style.gridRow = cur.errRow; cb.style.setProperty('--mr', cur.mobErr); cb.style.setProperty('--mc', 3); setTicks(null); grid.appendChild(cb); }
       grid.classList.toggle('has-cbar', !!err && cur.errCol + 1 > NCOL); grid.classList.toggle('has-err', !!err);
       legend.hidden = !err; legend.classList.remove('is-on'); legend.textContent = '';
       if (err) {
         var sc0 = scene;
         heatOf(sc0).then(function (h) {
-          if (scene !== sc0) return; var v = fmtMax(h.vmax); cbMax.textContent = v;
-          legend.textContent = (M.legend || '') + ' (0 to ' + v + ' of full range, one scale for both maps).';
+          if (scene !== sc0) return; var v = fmtMax(h.vmax); setTicks(h.vmax);
+          legend.textContent = (M.legend || '') + ' (square-root color scale, 0 to ' + v + ' of full range, one scale for both maps).';
         }, function () {
-          if (scene !== sc0) return; cbMax.textContent = '–';
+          if (scene !== sc0) return; setTicks(null);
           legend.textContent = 'The error maps could not be computed in this browser. Open the page from a web server rather than as a local file.'; legend.classList.add('is-on');
         });
       }
       chk.el.hidden = !(mode === 'grid' && ids(scene).some(function (id) { return panelBy[id] && panelBy[id].heat; }));
-      sizeCbar();
+      syncHeads(); sizeCbar();
       zp.reset(); layout(); reserve();
     }
 
@@ -408,7 +415,7 @@
       if (mode === 'grid') return stage.offsetHeight;
       var keep = grid.hidden; grid.hidden = false; sbox.hidden = true; var gr = buildGrid(scene, true);
       grid.classList.toggle('has-cbar', gr.hasErr && gr.errCol + 1 > NCOL);
-      var h = stage.offsetHeight; grid.textContent = ''; grid.classList.remove('has-cbar'); grid.hidden = keep; sbox.hidden = !keep; return h;
+      syncHeads(); var h = stage.offsetHeight; grid.textContent = ''; grid.classList.remove('has-cbar'); grid.hidden = keep; sbox.hidden = !keep; return h;
     }
     function reserve() {
       if (!scene) return;
@@ -471,10 +478,17 @@
     function endDrag(e) { if (dragging && e.pointerId === dragging.id) { handles[dragging.n].classList.remove('is-on'); dragging = null; sbox.classList.remove('is-sliding'); } }
     stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
 
-    if (window.ResizeObserver) new ResizeObserver(function () { if (cur) { if (mode !== 'grid') cur.g = fitScene(cur.sc); sizeCbar(); zp._commit(); reserve(); } }).observe(stage);
+    if (window.ResizeObserver) new ResizeObserver(function () { if (cur) { if (mode !== 'grid') cur.g = fitScene(cur.sc); else syncHeads(); sizeCbar(); zp._commit(); reserve(); } }).observe(stage);
 
     /* ---------------------------------------------------------- colour bar height = one error image's height */
-    function sizeCbar() { var c = cur && cur.cells && cur.cells[0]; if (c) grid.style.setProperty('--ch', c.clientHeight + 'px'); }
+    /* the baseline and MOD-ISP headers share one height (the taller of the two), so their patches line up at every width */
+    function syncHeads() {
+      grid.style.removeProperty('--hh');
+      var hs = grid.querySelectorAll('.fc__lab--head'), m = 0;
+      Array.prototype.forEach.call(hs, function (h) { m = Math.max(m, h.offsetHeight); });
+      if (m) grid.style.setProperty('--hh', m + 'px');
+    }
+    function sizeCbar() { var c = cur && cur.cells && cur.cells[0]; if (c) { grid.style.setProperty('--ch', c.clientHeight + 'px'); grid.classList.toggle('cbar-short', c.clientHeight < 100); } }
 
     /* ---------------------------------------------------------- start */
     stage.classList.add('is-grid'); stage.setAttribute('aria-label', 'Image grid. Plus and minus zoom every image together, zero resets.');
